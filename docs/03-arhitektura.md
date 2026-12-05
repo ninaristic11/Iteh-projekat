@@ -14,6 +14,10 @@ Spoljni sistemi: Open Library / Google Books API (podaci i korice po ISBN-u) i e
 
 ## Dijagram komponenti
 
+![Dijagram komponenti](dijagrami/dijagram-komponenti.png)
+
+Izvorni fajl: [`dijagrami/dijagram-komponenti.svg`](dijagrami/dijagram-komponenti.svg). Ista struktura u Mermaid-u:
+
 ```mermaid
 flowchart LR
   subgraph Klijent["Klijent (browser)"]
@@ -53,8 +57,6 @@ flowchart LR
   AUTH & AUDIT & CAT & LOAN & REC --> ORM
   ORM --> DB
 ```
-
-Za predaju, dijagram se može nacrtati i u UML alatu (draw.io, StarUML) kao UML dijagram komponenti sa istim komponentama i interfejsima.
 
 ## Komponente i interfejsi
 

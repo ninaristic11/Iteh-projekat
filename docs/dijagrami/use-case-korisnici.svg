@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="830" viewBox="0 0 1020 830" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.4"/>
+    </marker>
+    <marker id="gen" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="16" markerHeight="16" orient="auto">
+      <path d="M1,1 L15,8 L1,15 Z" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    </marker>
+    <g id="actor" fill="none" stroke="#222" stroke-width="1.6">
+      <circle cx="0" cy="-26" r="10"/>
+      <line x1="0" y1="-16" x2="0" y2="10"/>
+      <line x1="-16" y1="-6" x2="16" y2="-6"/>
+      <line x1="0" y1="10" x2="-13" y2="30"/>
+      <line x1="0" y1="10" x2="13" y2="30"/>
+    </g>
+    <style>
+      .uc { fill: #fffbe8; stroke: #222; stroke-width: 1.4; }
+      .uct { font-size: 14px; fill: #111; text-anchor: middle; }
+      .an { font-size: 14px; font-weight: bold; fill: #111; text-anchor: middle; }
+      .as { stroke: #222; stroke-width: 1.3; }
+      .gen { stroke: #222; stroke-width: 1.3; fill: none; marker-end: url(#gen); }
+      .inc { stroke: #222; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; marker-end: url(#open); }
+      .lbl { font-size: 12px; fill: #333; }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+    </style>
+  </defs>
+
+  <rect width="1020" height="830" fill="#fff"/>
+  <text x="20" y="28" class="title">Use case dijagram: korisnici, uloge i istorija aktivnosti</text>
+
+  <!-- granica sistema -->
+  <rect x="300" y="50" width="700" height="760" fill="none" stroke="#222" stroke-width="1.5"/>
+  <text x="650" y="76" class="an">Sistem: Biblioteka (modul korisnika)</text>
+
+  <!-- use case-ovi -->
+  <ellipse cx="560" cy="120" rx="125" ry="30" class="uc"/><text x="560" y="125" class="uct">Registracija</text>
+  <ellipse cx="560" cy="210" rx="125" ry="30" class="uc"/><text x="560" y="215" class="uct">Prijava</text>
+  <ellipse cx="560" cy="300" rx="125" ry="30" class="uc"/><text x="560" y="305" class="uct">Odjava</text>
+  <ellipse cx="560" cy="380" rx="125" ry="30" class="uc"/><text x="560" y="385" class="uct">Pregled profila</text>
+  <ellipse cx="560" cy="470" rx="125" ry="30" class="uc"/><text x="560" y="475" class="uct">Pregled i pretraga korisnika</text>
+  <ellipse cx="560" cy="560" rx="125" ry="30" class="uc"/><text x="560" y="557" class="uct">Aktiviranje /</text><text x="560" y="574" class="uct">deaktiviranje naloga</text>
+  <ellipse cx="560" cy="650" rx="125" ry="30" class="uc"/><text x="560" y="647" class="uct">Pregled istorije</text><text x="560" y="664" class="uct">aktivnosti</text>
+  <ellipse cx="560" cy="740" rx="125" ry="30" class="uc"/><text x="560" y="745" class="uct">Dodela uloge</text>
+
+  <ellipse cx="860" cy="480" rx="110" ry="34" class="uc"/><text x="860" y="476" class="uct">Upis u istoriju</text><text x="860" y="493" class="uct">aktivnosti</text>
+
+  <!-- include -->
+  <path d="M672,224 L822,450" class="inc"/>
+  <text x="752" y="322" class="lbl">«include»</text>
+  <path d="M684,556 L768,500" class="inc"/>
+  <text x="700" y="536" class="lbl">«include»</text>
+  <path d="M672,726 L842,515" class="inc"/>
+  <text x="770" y="640" class="lbl">«include»</text>
+
+  <!-- akteri -->
+  <use href="#actor" x="170" y="150"/>
+  <text x="170" y="205" class="an">Gost</text>
+
+  <use href="#actor" x="170" y="335"/>
+  <text x="170" y="390" class="an">Prijavljen</text><text x="170" y="407" class="an">korisnik</text>
+
+  <use href="#actor" x="55" y="215"/>
+  <text x="55" y="270" class="an">Član</text>
+
+  <use href="#actor" x="55" y="370"/>
+  <text x="55" y="425" class="an">Bibliotekar</text>
+
+  <use href="#actor" x="170" y="570"/>
+  <text x="170" y="625" class="an">Moderator</text>
+
+  <use href="#actor" x="170" y="730"/>
+  <text x="170" y="785" class="an">Administrator</text>
+
+  <!-- generalizacije -->
+  <path d="M75,232 L148,318" class="gen"/>
+  <path d="M75,362 L146,348" class="gen"/>
+  <path d="M170,532 L170,414" class="gen"/>
+  <path d="M170,692 L170,632" class="gen"/>
+
+  <!-- asocijacije -->
+  <line x1="190" y1="140" x2="436" y2="122" class="as"/>
+  <line x1="190" y1="150" x2="436" y2="206" class="as"/>
+  <line x1="190" y1="330" x2="437" y2="302" class="as"/>
+  <line x1="190" y1="340" x2="436" y2="378" class="as"/>
+  <line x1="190" y1="560" x2="437" y2="474" class="as"/>
+  <line x1="190" y1="566" x2="436" y2="560" class="as"/>
+  <line x1="190" y1="572" x2="440" y2="645" class="as"/>
+  <line x1="190" y1="730" x2="436" y2="740" class="as"/>
+</svg>

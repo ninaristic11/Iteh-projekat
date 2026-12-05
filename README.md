@@ -61,4 +61,4 @@ docs/                         dokumentacija
 | Pozajmice i rezervacije | Osoba 3 | `modules/loans` | `features/loans` |
 | Notifikacije, preporuke, analitika | Osoba 4 | `modules/notifications`, `modules/analytics` | `features/dashboard` |
 
-Pravila rada su u [`CONTRIBUTING.md`](CONTRIBUTING.md), a dokumentacija u [`docs/`](docs/).
+**Novi u timu? Počni od [`docs/00-vodic-za-tim.md`](docs/00-vodic-za-tim.md).** Pravila rada su u [`CONTRIBUTING.md`](CONTRIBUTING.md), a ostala dokumentacija u [`docs/`](docs/).

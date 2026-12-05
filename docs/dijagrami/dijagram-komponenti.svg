@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="780" viewBox="0 0 1450 780" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.4"/>
+    </marker>
+    <g id="cicon">
+      <rect x="0" y="0" width="16" height="20" fill="#fff" stroke="#222" stroke-width="1.2"/>
+      <rect x="-5" y="4" width="10" height="4" fill="#fff" stroke="#222" stroke-width="1.2"/>
+      <rect x="-5" y="12" width="10" height="4" fill="#fff" stroke="#222" stroke-width="1.2"/>
+    </g>
+    <style>
+      .box { fill: #fffbe8; stroke: #222; stroke-width: 1.4; }
+      .ext { fill: #eef3fb; stroke: #222; stroke-width: 1.4; }
+      .node { fill: none; stroke: #555; stroke-width: 1.4; }
+      .st { font-size: 12px; fill: #444; text-anchor: middle; }
+      .nm { font-size: 15px; font-weight: bold; fill: #111; text-anchor: middle; }
+      .sm { font-size: 12px; fill: #333; text-anchor: middle; }
+      .lbl { font-size: 12px; fill: #333; }
+      .dep { fill: none; stroke: #222; stroke-width: 1.3; stroke-dasharray: 6 4; marker-end: url(#open); }
+      .title { font-size: 20px; font-weight: bold; fill: #111; }
+      .ntitle { font-size: 14px; font-weight: bold; fill: #333; }
+    </style>
+  </defs>
+
+  <rect width="1450" height="780" fill="#fff"/>
+  <text x="20" y="28" class="title">Dijagram komponenti: Biblioteka</text>
+
+  <!-- ================= Klijent ================= -->
+  <rect x="20" y="40" width="300" height="370" class="node" rx="2"/>
+  <text x="34" y="62" class="ntitle">«device» Web browser</text>
+
+  <rect x="40" y="90" width="260" height="80" class="box"/>
+  <use href="#cicon" x="272" y="98"/>
+  <text x="170" y="118" class="st">«component»</text>
+  <text x="170" y="140" class="nm">Korisnički interfejs</text>
+  <text x="170" y="158" class="sm">React SPA (Vite)</text>
+
+  <rect x="40" y="250" width="260" height="80" class="box"/>
+  <use href="#cicon" x="272" y="258"/>
+  <text x="170" y="278" class="st">«component»</text>
+  <text x="170" y="300" class="nm">API klijent</text>
+  <text x="170" y="318" class="sm">api/client.js, AuthContext</text>
+
+  <path d="M170,170 L170,248" class="dep"/>
+  <text x="178" y="214" class="lbl">«use»</text>
+
+  <!-- ================= Server ================= -->
+  <rect x="350" y="40" width="840" height="700" class="node" rx="2"/>
+  <text x="364" y="62" class="ntitle">«execution environment» Node.js server (Express)</text>
+
+  <!-- REST interfejs (lollipop) -->
+  <line x1="380" y1="125" x2="342" y2="125" stroke="#222" stroke-width="1.4"/>
+  <circle cx="335" cy="125" r="7" fill="#fff" stroke="#222" stroke-width="1.4"/>
+    <path d="M300,290 L335,290 L335,134" class="dep"/>
+  <text x="170" y="368" class="sm">poziva REST API /api</text>
+  <text x="170" y="386" class="sm">(HTTP + JSON, JWT u httpOnly kolačiću)</text>
+
+  <!-- Middleware -->
+  <rect x="380" y="90" width="780" height="70" class="box"/>
+  <use href="#cicon" x="1132" y="97"/>
+  <text x="770" y="114" class="st">«component»</text>
+  <text x="770" y="134" class="nm">Middleware</text>
+  <text x="770" y="151" class="sm">requireAuth · requireRole · validate · errorHandler</text>
+
+  <!-- r2 -->
+  <rect x="380" y="230" width="220" height="80" class="box"/>
+  <use href="#cicon" x="572" y="237"/>
+  <text x="490" y="256" class="st">«component»</text>
+  <text x="490" y="277" class="nm">Korisnici i</text>
+  <text x="490" y="296" class="nm">autentifikacija</text>
+
+  <rect x="660" y="230" width="220" height="80" class="box"/>
+  <use href="#cicon" x="852" y="237"/>
+  <text x="770" y="256" class="st">«component»</text>
+  <text x="770" y="277" class="nm">Pozajmice i</text>
+  <text x="770" y="296" class="nm">rezervacije</text>
+
+  <rect x="940" y="230" width="220" height="80" class="box"/>
+  <use href="#cicon" x="1132" y="237"/>
+  <text x="1050" y="256" class="st">«component»</text>
+  <text x="1050" y="277" class="nm">Katalog i</text>
+  <text x="1050" y="296" class="nm">inventar</text>
+
+  <!-- r3 -->
+  <rect x="660" y="370" width="220" height="80" class="box"/>
+  <use href="#cicon" x="852" y="377"/>
+  <text x="770" y="396" class="st">«component»</text>
+  <text x="770" y="417" class="nm">Istorija aktivnosti</text>
+  <text x="770" y="436" class="sm">logActivity(): koriste svi moduli</text>
+
+  <rect x="940" y="370" width="220" height="80" class="box"/>
+  <use href="#cicon" x="1132" y="377"/>
+  <text x="1050" y="396" class="st">«component»</text>
+  <text x="1050" y="417" class="nm">Notifikacije</text>
+  <text x="1050" y="436" class="sm">sendEmail()</text>
+
+  <!-- r4 -->
+  <rect x="380" y="510" width="220" height="80" class="box"/>
+  <use href="#cicon" x="572" y="517"/>
+  <text x="490" y="536" class="st">«component»</text>
+  <text x="490" y="557" class="nm">Preporuke i</text>
+  <text x="490" y="576" class="nm">analitika</text>
+
+  <rect x="940" y="510" width="220" height="80" class="box"/>
+  <use href="#cicon" x="1132" y="517"/>
+  <text x="1050" y="536" class="st">«component»</text>
+  <text x="1050" y="557" class="nm">Zakazani poslovi</text>
+  <text x="1050" y="576" class="sm">node-cron: red čekanja, podsetnici</text>
+
+  <!-- r5 ORM -->
+  <rect x="380" y="650" width="780" height="60" class="box"/>
+  <use href="#cicon" x="1132" y="657"/>
+  <text x="770" y="672" class="st">«component»</text>
+  <text x="770" y="694" class="nm">Prisma ORM (pristup bazi, koriste ga svi moduli)</text>
+
+  <!-- Middleware -> moduli -->
+  <path d="M490,160 L490,228" class="dep"/>
+  <path d="M770,160 L770,228" class="dep"/>
+  <path d="M1050,160 L1050,228" class="dep"/>
+  <path d="M380,145 L365,145 L365,550 L378,550" class="dep"/>
+  <text x="497" y="200" class="lbl">rutira zahteve</text>
+
+  <!-- logActivity -->
+  <path d="M590,310 L678,368" class="dep"/>
+  <text x="505" y="354" class="lbl">«use» logActivity</text>
+  <path d="M770,310 L770,368" class="dep"/>
+
+  <!-- pozajmice -> notifikacije -->
+  <path d="M880,298 L958,368" class="dep"/>
+  <!-- cron -->
+  <path d="M1050,510 L1050,452" class="dep"/>
+  <path d="M960,510 L862,312" class="dep"/>
+  
+  <!-- ka ORM -->
+  <path d="M770,450 L770,648" class="dep"/>
+  <path d="M490,590 L490,648" class="dep"/>
+  <path d="M1050,590 L1050,648" class="dep"/>
+
+  <!-- ================= Eksterni ================= -->
+  <rect x="1220" y="230" width="210" height="80" class="ext"/>
+  <text x="1325" y="256" class="st">«external system»</text>
+  <text x="1325" y="277" class="nm">Open Library /</text>
+  <text x="1325" y="296" class="nm">Google Books API</text>
+  <path d="M1160,270 L1218,270" class="dep"/>
+
+  <rect x="1220" y="370" width="210" height="80" class="ext"/>
+  <text x="1325" y="396" class="st">«external system»</text>
+  <text x="1325" y="417" class="nm">Email servis</text>
+  <text x="1325" y="436" class="sm">Brevo / SendGrid</text>
+  <path d="M1160,410 L1218,410" class="dep"/>
+
+  <!-- DB -->
+  <g transform="translate(1250,630)">
+    <path d="M0,14 L0,86 A75,14 0 0 0 150,86 L150,14" fill="#eef3fb" stroke="#222" stroke-width="1.4"/>
+    <ellipse cx="75" cy="14" rx="75" ry="14" fill="#eef3fb" stroke="#222" stroke-width="1.4"/>
+    <text x="75" y="52" class="st">«database»</text>
+    <text x="75" y="74" class="nm">PostgreSQL</text>
+  </g>
+  <path d="M1160,680 L1248,680" class="dep"/>
+  <text x="1170" y="670" class="lbl">SQL</text>
+</svg>

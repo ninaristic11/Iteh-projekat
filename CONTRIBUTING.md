@@ -22,7 +22,7 @@ Tipovi: `feat` (nova funkcionalnost), `fix` (ispravka), `docs` (dokumentacija), 
 
 - Backend: `backend/src/modules/<modul>/` → `<modul>.routes.js` (rute i validacija) i `<modul>.service.js` (logika i baza). Ruta se registruje u `src/app.js`.
 - Modeli: `backend/prisma/schema.prisma`, posle izmene `npm run db:migrate -- --name <opis>`. **Migracije se commituju.**
-- Frontend: `frontend/src/features/<modul>/`, ruta u `App.jsx`, stavka menija u `components/Navbar.jsx`.
+- Frontend: `frontend/src/features/<modul>/`, ruta u `App.jsx`, stavka menija u `constants/navigation.js`.
 - Zajedničke komponente: `frontend/src/components/`. Pre nego što napraviš novu, proveri da li postoji (`Button`, `FormInput`, `DataTable`, `ConfirmModal`).
 - Dokumentacija: `docs/`, svaka osoba svoje fajlove.
 

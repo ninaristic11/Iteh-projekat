@@ -4,6 +4,10 @@ Autor: Osoba 1
 
 ## Dijagram
 
+![Use case dijagram](dijagrami/use-case-korisnici.png)
+
+Izvorni fajl: [`dijagrami/use-case-korisnici.svg`](dijagrami/use-case-korisnici.svg). Isti odnosi u Mermaid-u:
+
 ```mermaid
 flowchart LR
   G(["Gost"])
@@ -31,8 +35,6 @@ flowchart LR
   UC7 -.->|include| UC9
   UC2 -.->|include| UC9
 ```
-
-Za predaju nacrtati kao UML use case dijagram (draw.io / StarUML); bibliotekar je takođe „prijavljen korisnik“.
 
 ## UC2: Prijava
 
