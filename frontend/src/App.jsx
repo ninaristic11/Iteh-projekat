@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
-import Navbar from './components/Navbar.jsx';
+import AppShell from './components/AppShell.jsx';
+import AuthLayout from './components/AuthLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { ROLES } from './constants/roles.js';
 import HomePage from './pages/HomePage.jsx';
@@ -13,29 +14,31 @@ import AuditLogPage from './features/audit/AuditLogPage.jsx';
 
 export default function App() {
   return (
-    <>
-      <Navbar />
-      <main className="container">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/403" element={<ForbiddenPage />} />
+    <Routes>
+      {/* Prijava i registracija: poseban raspored bez menija */}
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/profile" element={<ProfilePage />} />
-          </Route>
+      {/* Sve ostalo: bočni meni + sadržaj */}
+      <Route element={<AppShell />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/403" element={<ForbiddenPage />} />
 
-          <Route element={<ProtectedRoute roles={[ROLES.ADMIN, ROLES.MODERATOR]} />}>
-            <Route path="/members" element={<MembersPage />} />
-            <Route path="/audit-log" element={<AuditLogPage />} />
-          </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
 
-          {/* Osoba 2: /catalog, /books/:id ...  Osoba 3: /loans, /reservations ...  Osoba 4: /dashboard ... */}
+        <Route element={<ProtectedRoute roles={[ROLES.ADMIN, ROLES.MODERATOR]} />}>
+          <Route path="/members" element={<MembersPage />} />
+          <Route path="/audit-log" element={<AuditLogPage />} />
+        </Route>
 
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-    </>
+        {/* Osoba 2: /catalog, /books/:id ...  Osoba 3: /loans, /reservations ...  Osoba 4: /dashboard ... */}
+
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   );
 }

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../api/client.js';
+import { ROLE_LABELS } from '../../constants/roles.js';
+import PageHeader from '../../components/PageHeader.jsx';
 import DataTable from '../../components/DataTable.jsx';
+import Button from '../../components/Button.jsx';
+import Notice from '../../components/Notice.jsx';
+import FormInput, { FormSelect } from '../../components/FormInput.jsx';
 
 const ACTION_LABELS = {
   USER_REGISTERED: 'Registracija',
@@ -13,7 +18,25 @@ const ACTION_LABELS = {
   // Ostali moduli dodaju svoje: BOOK_CREATED: 'Dodata knjiga', LOAN_ISSUED: 'Izdata knjiga' ...
 };
 
-const fmt = (d) => new Date(d).toLocaleString('sr-RS', { dateStyle: 'short', timeStyle: 'short' });
+// Akcije koje traže pažnju (dobijaju boju u tabeli)
+const WARNING_ACTIONS = new Set(['USER_LOGIN_FAILED', 'USER_DEACTIVATED']);
+
+const ENTITY_LABELS = { User: 'Korisnik', Book: 'Knjiga', Copy: 'Primerak', Loan: 'Pozajmica', Reservation: 'Rezervacija' };
+
+// Detalji kao rečenica umesto sirovog JSON-a
+function describeDetails(action, details) {
+  if (!details) return null;
+  if (action === 'USER_ROLE_CHANGED') {
+    return `${ROLE_LABELS[details.from] ?? details.from} u ${(ROLE_LABELS[details.to] ?? details.to).toLowerCase()}`;
+  }
+  if (action === 'USER_LOGIN_FAILED') return `Pokušaj za ${details.email}`;
+  return Object.entries(details)
+    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+    .join(', ');
+}
+
+const fmtDate = (d) => new Date(d).toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtTime = (d) => new Date(d).toLocaleTimeString('sr-Latn-RS', { hour: '2-digit', minute: '2-digit' });
 
 export default function AuditLogPage() {
   const [filters, setFilters] = useState({ action: '', from: '', to: '' });
@@ -31,7 +54,7 @@ export default function AuditLogPage() {
     setLoading(true);
     setError('');
     try {
-      // "to" uključuje ceo izabrani dan
+      // "do" uključuje ceo izabrani dan
       const to = filters.to ? `${filters.to}T23:59:59` : undefined;
       setData(await api.get('/audit-log', { ...filters, to, page }));
     } catch (err) {
@@ -50,52 +73,91 @@ export default function AuditLogPage() {
     setFilters((f) => ({ ...f, [key]: e.target.value }));
   };
 
+  const hasFilters = filters.action || filters.from || filters.to;
+
   const columns = [
-    { key: 'createdAt', header: 'Vreme', width: 150, render: (r) => fmt(r.createdAt) },
+    {
+      key: 'createdAt',
+      header: 'Vreme',
+      width: 150,
+      render: (r) => (
+        <div className="cell-stack">
+          <span className="nowrap">{fmtDate(r.createdAt)}</span>
+          <span className="cell-secondary">{fmtTime(r.createdAt)}</span>
+        </div>
+      ),
+    },
     {
       key: 'user',
       header: 'Korisnik',
-      render: (r) => (r.user ? `${r.user.firstName} ${r.user.lastName}` : <span className="muted">—</span>),
+      render: (r) =>
+        r.user ? (
+          <div className="cell-stack">
+            <span className="cell-primary">{r.user.firstName} {r.user.lastName}</span>
+            <span className="cell-secondary">{ROLE_LABELS[r.user.role]}</span>
+          </div>
+        ) : (
+          <span className="cell-secondary">Nepoznat korisnik</span>
+        ),
     },
-    { key: 'action', header: 'Akcija', render: (r) => ACTION_LABELS[r.action] ?? r.action },
+    {
+      key: 'action',
+      header: 'Akcija',
+      render: (r) => (
+        <span className={WARNING_ACTIONS.has(r.action) ? 'action action-warning' : 'action'}>
+          {ACTION_LABELS[r.action] ?? r.action}
+        </span>
+      ),
+    },
     {
       key: 'entity',
-      header: 'Objekat',
-      render: (r) => (r.entityType ? `${r.entityType} #${r.entityId ?? '—'}` : '—'),
+      header: 'Nad čim',
+      render: (r) =>
+        r.entityType ? `${ENTITY_LABELS[r.entityType] ?? r.entityType}${r.entityId ? ` #${r.entityId}` : ''}` : '',
     },
     {
       key: 'details',
       header: 'Detalji',
-      render: (r) => (r.details ? <code className="details-code">{JSON.stringify(r.details)}</code> : '—'),
+      render: (r) => <span className="cell-secondary">{describeDetails(r.action, r.details)}</span>,
     },
   ];
 
   return (
-    <section>
-      <div className="page-header">
-        <h1>Istorija aktivnosti</h1>
-        <span className="muted">Ukupno: {data.total}</span>
+    <>
+      <PageHeader
+        title="Istorija aktivnosti"
+        description="Svaka prijava, promena naloga i uloge, od najnovije. Zapisi se ne mogu menjati ni brisati."
+      />
+
+      <div className="toolbar">
+        <FormSelect
+          label="Akcija"
+          value={filters.action}
+          onChange={setFilter('action')}
+          options={[{ value: '', label: 'Sve akcije' }, ...actions.map((a) => ({ value: a, label: ACTION_LABELS[a] ?? a }))]}
+        />
+        <FormInput label="Od datuma" type="date" value={filters.from} onChange={setFilter('from')} max={filters.to || undefined} />
+        <FormInput label="Do datuma" type="date" value={filters.to} onChange={setFilter('to')} min={filters.from || undefined} />
+        {hasFilters && (
+          <Button variant="ghost" className="toolbar-clear" onClick={() => { setPage(1); setFilters({ action: '', from: '', to: '' }); }}>
+            Poništi filtere
+          </Button>
+        )}
       </div>
 
-      <div className="filters">
-        <select value={filters.action} onChange={setFilter('action')} aria-label="Akcija">
-          <option value="">Sve akcije</option>
-          {actions.map((a) => (
-            <option key={a} value={a}>{ACTION_LABELS[a] ?? a}</option>
-          ))}
-        </select>
-        <label className="inline">
-          Od <input type="date" value={filters.from} onChange={setFilter('from')} />
-        </label>
-        <label className="inline">
-          Do <input type="date" value={filters.to} onChange={setFilter('to')} />
-        </label>
-      </div>
+      <Notice tone="error" onClose={() => setError('')}>{error}</Notice>
 
-      {error && <p className="alert" role="alert">{error}</p>}
-
-      <DataTable columns={columns} rows={data.items} loading={loading} emptyText="Nema zapisa"
-        page={data.page} totalPages={data.totalPages} onPageChange={setPage} />
-    </section>
+      <DataTable
+        caption="Istorija aktivnosti"
+        columns={columns}
+        rows={data.items}
+        loading={loading}
+        emptyText={hasFilters ? 'Nema zapisa za izabrane filtere.' : 'Još nema zapisa.'}
+        page={data.page}
+        totalPages={data.totalPages}
+        total={data.total}
+        onPageChange={setPage}
+      />
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../../components/Button.jsx';
 import FormInput from '../../components/FormInput.jsx';
+import Notice from '../../components/Notice.jsx';
 
 const EMPTY = { firstName: '', lastName: '', email: '', password: '' };
 
@@ -27,7 +28,10 @@ export default function RegisterPage() {
       navigate('/', { replace: true });
     } catch (err) {
       if (err.details) {
-        setFieldErrors(Object.fromEntries(err.details.map((d) => [d.field, d.message])));
+        // Po polju prikazujemo prvu poruku (npr. „bar 8 znakova“ pre „bar jedna cifra“)
+        const errors = {};
+        for (const d of err.details) errors[d.field] ??= d.message;
+        setFieldErrors(errors);
       } else {
         setError(err.message);
       }
@@ -37,23 +41,29 @@ export default function RegisterPage() {
   }
 
   return (
-    <section className="card narrow">
-      <h1>Registracija</h1>
-      <p className="muted">Novi nalog dobija ulogu člana.</p>
-      <form onSubmit={handleSubmit} noValidate>
-        <FormInput label="Ime" value={form.firstName} onChange={set('firstName')} error={fieldErrors.firstName} />
-        <FormInput label="Prezime" value={form.lastName} onChange={set('lastName')} error={fieldErrors.lastName} />
+    <>
+      <h1>Novi članski nalog</h1>
+      <p className="lead">Sa nalogom člana možete da pozajmljujete i rezervišete knjige.</p>
+
+      <form onSubmit={handleSubmit} noValidate className="stack">
+        <Notice tone="error">{error}</Notice>
+        <div className="field-row">
+          <FormInput label="Ime" autoComplete="given-name" value={form.firstName}
+            onChange={set('firstName')} error={fieldErrors.firstName} />
+          <FormInput label="Prezime" autoComplete="family-name" value={form.lastName}
+            onChange={set('lastName')} error={fieldErrors.lastName} />
+        </div>
         <FormInput label="Email" type="email" autoComplete="email" value={form.email}
           onChange={set('email')} error={fieldErrors.email} />
         <FormInput label="Lozinka" type="password" autoComplete="new-password" value={form.password}
           onChange={set('password')} error={fieldErrors.password}
-          hint="Najmanje 8 znakova, jedno veliko slovo i jedna cifra" />
-        {error && <p className="alert" role="alert">{error}</p>}
-        <Button type="submit" loading={loading} className="full">Napravi nalog</Button>
+          hint="Najmanje 8 znakova, jedno veliko slovo i jedna cifra." />
+        <Button type="submit" loading={loading} className="btn-block">Napravi nalog</Button>
       </form>
-      <p className="muted center">
+
+      <p className="auth-switch">
         Već imate nalog? <Link to="/login">Prijavite se</Link>
       </p>
-    </section>
+    </>
   );
 }
