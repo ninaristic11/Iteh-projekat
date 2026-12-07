@@ -12,4 +12,11 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
+
+  // Email notifikacije
+  emailMode: process.env.EMAIL_MODE || 'mock',
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  emailFromName: process.env.EMAIL_FROM_NAME || 'Biblioteka',
+  emailFromAddress: process.env.EMAIL_FROM_ADDRESS || '',
 };
+
