@@ -30,7 +30,10 @@ model User {
 
   activities   AuditLog[]
 
+
   // Osoba 3 dodaje npr.:  loans Loan[]  reservations Reservation[]
+  loans        Loan[]
+  reservations Reservation[]
 }
 
 model AuditLog {
@@ -47,4 +50,47 @@ model AuditLog {
   @@index([userId])
   @@index([action])
   @@index([createdAt])
+}
+
+
+enum LoanStatus {
+  ACTIVE
+  RETURNED
+}
+
+enum ReservationStatus {
+  WAITING
+  OFFERED
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+model Loan {
+  id         Int        @id @default(autoincrement())
+  memberId   Int
+  member     User       @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  copyId     Int
+  issuedAt   DateTime   @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+  status     LoanStatus @default(ACTIVE)
+
+  @@index([memberId, status])
+  @@index([copyId, status])
+}
+
+model Reservation {
+  id           Int               @id @default(autoincrement())
+  memberId     Int
+  member       User              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  bookId       Int
+  offeredCopyId Int?
+  status       ReservationStatus @default(WAITING)
+  createdAt    DateTime          @default(now())
+  offeredAt    DateTime?
+  expiresAt    DateTime?
+
+  @@index([bookId, status, createdAt])
+  @@index([memberId, status])
 }
