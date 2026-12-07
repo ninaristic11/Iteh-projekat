@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#222"/></marker>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#222" stroke-width="1.4"/></marker>
+    <style>
+      .title{font-size:22px;font-weight:bold;fill:#111}.head{fill:#fffbe8;stroke:#222;stroke-width:1.5}
+      .ht{font-size:14px;font-weight:bold;fill:#111;text-anchor:middle}.life{stroke:#666;stroke-width:1.2;stroke-dasharray:7 6}
+      .msg{stroke:#222;stroke-width:1.45;fill:none;marker-end:url(#arrow)}.reply{stroke:#444;stroke-width:1.2;stroke-dasharray:6 4;fill:none;marker-end:url(#open)}
+      .txt{font-size:13px;fill:#111}.frame{fill:none;stroke:#222;stroke-width:1.4}.frameLabel{font-size:13px;font-weight:bold;fill:#111}
+      .note{fill:#fffbe8;stroke:#555;stroke-width:1.1}.small{font-size:12px;fill:#222}
+    </style>
+  </defs>
+  <rect width="1600" height="1100" fill="#fff"/>
+  <text x="24" y="36" class="title">Dijagram sekvence: vraćanje primerka i red čekanja</text>
+
+  <!-- Učesnici -->
+  <rect x="45" y="65" width="180" height="52" rx="5" class="head"/><text x="135" y="96" class="ht">Bibliotekar</text>
+  <rect x="300" y="65" width="180" height="52" rx="5" class="head"/><text x="390" y="96" class="ht">Loans API</text>
+  <rect x="555" y="65" width="200" height="52" rx="5" class="head"/><text x="655" y="96" class="ht">Loans servis</text>
+  <rect x="835" y="65" width="190" height="52" rx="5" class="head"/><text x="930" y="96" class="ht">PostgreSQL</text>
+  <rect x="1110" y="65" width="205" height="52" rx="5" class="head"/><text x="1212" y="96" class="ht">Notifications servis</text>
+  <rect x="1370" y="65" width="190" height="52" rx="5" class="head"/><text x="1465" y="96" class="ht">Član</text>
+  <line x1="135" y1="117" x2="135" y2="1065" class="life"/><line x1="390" y1="117" x2="390" y2="1065" class="life"/>
+  <line x1="655" y1="117" x2="655" y2="1065" class="life"/><line x1="930" y1="117" x2="930" y2="1065" class="life"/>
+  <line x1="1212" y1="117" x2="1212" y2="1065" class="life"/><line x1="1465" y1="117" x2="1465" y2="1065" class="life"/>
+
+  <!-- Vraćanje -->
+  <line x1="135" y1="155" x2="390" y2="155" class="msg"/><text x="145" y="146" class="txt">POST /loans/:id/return</text>
+  <line x1="390" y1="195" x2="655" y2="195" class="msg"/><text x="400" y="186" class="txt">proveri ulogu i podatke zahteva</text>
+  <line x1="655" y1="235" x2="930" y2="235" class="msg"/><text x="665" y="226" class="txt">učitaj pozajmicu i primerak</text>
+  <line x1="930" y1="270" x2="655" y2="270" class="reply"/><text x="755" y="263" class="txt">pozajmica, primerak i naslov</text>
+  <line x1="655" y1="310" x2="930" y2="310" class="msg"/><text x="665" y="301" class="txt">u transakciji: zabeleži vraćanje</text>
+  <line x1="655" y1="345" x2="930" y2="345" class="msg"/><text x="665" y="336" class="txt">potraži sledećeg člana u redu za naslov</text>
+
+  <!-- alt: postojeći red ili prazan -->
+  <rect x="520" y="370" width="1000" height="360" class="frame"/>
+  <path d="M520 400H1520" class="frame"/><text x="530" y="392" class="frameLabel">alt</text>
+  <text x="545" y="423" class="small">[red čekanja nije prazan]</text>
+  <line x1="655" y1="450" x2="930" y2="450" class="msg"/><text x="665" y="441" class="txt">rezerviši primerak za prvog člana</text>
+  <line x1="655" y1="485" x2="930" y2="485" class="msg"/><text x="665" y="476" class="txt">sačuvaj ponudu i expiresAt = sada + 24 h</text>
+  <line x1="655" y1="525" x2="1212" y2="525" class="msg"/><text x="800" y="516" class="txt">pošalji mejl sa rokom prihvatanja</text>
+  <line x1="1212" y1="560" x2="1465" y2="560" class="msg"/><text x="1222" y="551" class="txt">obaveštenje o ponudi</text>
+  <path d="M520 590H1520" class="frame"/><text x="545" y="613" class="small">[nema nikoga u redu]</text>
+  <line x1="655" y1="645" x2="930" y2="645" class="msg"/><text x="665" y="636" class="txt">postavi status primerka AVAILABLE</text>
+  <line x1="655" y1="680" x2="390" y2="680" class="reply"/><text x="410" y="671" class="txt">vraćanje uspešno, dostupno</text>
+  <line x1="390" y1="710" x2="135" y2="710" class="reply"/><text x="155" y="701" class="txt">prikaži rezultat bibliotekaru</text>
+
+  <!-- timeout obrada -->
+  <rect x="520" y="770" width="1000" height="255" class="frame"/>
+  <text x="530" y="793" class="frameLabel">Zakazani posao proverava istekle ponude (node-cron)</text>
+  <line x1="655" y1="825" x2="930" y2="825" class="msg"/><text x="665" y="816" class="txt">pronađi ponude kojima je istekao rok</text>
+  <line x1="930" y1="860" x2="655" y2="860" class="reply"/><text x="680" y="851" class="txt">istekla ponuda + član + primerak</text>
+  <rect x="610" y="880" width="850" height="125" class="frame"/><path d="M610 910H1460" class="frame"/><text x="620" y="902" class="frameLabel">alt [istekla ponuda]</text>
+  <line x1="655" y1="940" x2="930" y2="940" class="msg"/><text x="665" y="931" class="txt">u transakciji: član na kraj reda, ponuda sledećem</text>
+  <line x1="655" y1="975" x2="1212" y2="975" class="msg"/><text x="800" y="966" class="txt">pošalji novu ponudu sledećem članu na 24 h</text>
+  <line x1="1212" y1="1008" x2="1465" y2="1008" class="msg"/><text x="1222" y="999" class="txt">mejl o novoj ponudi</text>
+
+  <rect x="1080" y="610" width="300" height="72" rx="4" class="note"/>
+  <text x="1095" y="635" class="small">Status primerka i ponuda ažuriraju</text><text x="1095" y="654" class="small">se zajedno u Prisma transakciji.</text>
+</svg>
