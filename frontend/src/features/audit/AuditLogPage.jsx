@@ -15,6 +15,12 @@ const ACTION_LABELS = {
   USER_ACTIVATED: 'Aktiviran nalog',
   USER_DEACTIVATED: 'Deaktiviran nalog',
   USER_ROLE_CHANGED: 'Promena uloge',
+  BOOK_CREATED: 'Dodata knjiga',
+  BOOK_UPDATED: 'Izmenjena knjiga',
+  BOOK_DELETED: 'Obrisana knjiga',
+  COPY_CREATED: 'Dodat primerak',
+  COPY_STATUS_CHANGED: 'Promena statusa primerka',
+  COPY_DELETED: 'Obrisan primerak',
   // Ostali moduli dodaju svoje: BOOK_CREATED: 'Dodata knjiga', LOAN_ISSUED: 'Izdata knjiga' ...
 };
 
