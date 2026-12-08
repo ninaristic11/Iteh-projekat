@@ -25,6 +25,49 @@ const localDate = (date) => {
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
 };
 
+function formatCountdown(milliseconds) {
+  const totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+  const days = Math.floor(totalSeconds / 86_400);
+  const hours = Math.floor((totalSeconds % 86_400) / 3_600);
+  const minutes = Math.floor((totalSeconds % 3_600) / 60);
+  const seconds = totalSeconds % 60;
+  const time = [hours, minutes, seconds].map((part) => String(part).padStart(2, '0')).join(':');
+  return days > 0 ? `${days} d ${time}` : time;
+}
+
+function OfferCountdown({ expiresAt }) {
+  const [now, setNow] = useState(Date.now);
+  const expiresAtMs = new Date(expiresAt).getTime();
+
+  useEffect(() => {
+    const currentTime = Date.now();
+    setNow(currentTime);
+    if (!Number.isFinite(expiresAtMs) || expiresAtMs <= currentTime) return undefined;
+
+    const timer = window.setInterval(() => {
+      const tickTime = Date.now();
+      setNow(tickTime);
+      if (tickTime >= expiresAtMs) window.clearInterval(timer);
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [expiresAtMs]);
+
+  if (!Number.isFinite(expiresAtMs)) {
+    return <span className="cell-secondary">Rok ponude nije dostupan.</span>;
+  }
+  if (expiresAtMs <= now) {
+    return <span className="cell-secondary">Rok je istekao; obrada je u toku.</span>;
+  }
+
+  const countdown = formatCountdown(expiresAtMs - now);
+  return (
+    <span className="cell-secondary" role="timer" aria-label={`Ponuda ističe za ${countdown}`} aria-live="off">
+      Preostalo: {countdown}
+    </span>
+  );
+}
+
 export default function LoansPage() {
   const { user, hasRole } = useAuth();
   const isLibrarian = hasRole(ROLES.LIBRARIAN);
@@ -178,7 +221,7 @@ export default function LoansPage() {
   const reservationColumns = [
     { key: 'book', header: 'Naslov', render: (r) => <span className="cell-primary">{r.book.title}</span> },
     { key: 'status', header: 'Status', render: (r) => <Badge>{STATUS_LABELS[r.status] ?? r.status}</Badge> },
-    { key: 'expiresAt', header: 'Rok ponude', render: (r) => formatDateTime(r.expiresAt) },
+    { key: 'expiresAt', header: 'Rok ponude', render: (r) => <div className="cell-stack"><span>{formatDateTime(r.expiresAt)}</span>{r.status === 'OFFERED' && r.expiresAt && <OfferCountdown expiresAt={r.expiresAt} />}</div> },
     { key: 'actions', header: 'Akcije', hideHeader: true, align: 'end', width: 260, render: (r) => r.status === 'OFFERED' ? <div className="button-row"><Button size="sm" loading={saving} onClick={() => decideReservation(r, 'ACCEPT')}>Prihvati</Button><Button size="sm" variant="secondary" loading={saving} onClick={() => decideReservation(r, 'DECLINE')}>Odbij</Button></div> : r.status === 'WAITING' ? <Button size="sm" variant="secondary" loading={saving} onClick={() => cancelReservation(r)}>Izađi iz reda</Button> : null },
   ];
 
