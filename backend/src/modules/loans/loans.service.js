@@ -14,6 +14,26 @@ const reservationInclude = {
 
 const ACTIVE_RESERVATION_STATUSES = ['WAITING', 'OFFERED', 'ACCEPTED'];
 const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+const LATE_FEE_RSD_PER_DAY = 50;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function belgradeDateKey(value) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(value);
+  const date = Object.fromEntries(parts.map(({ type, value: part }) => [type, part]));
+  return `${date.year}-${date.month}-${date.day}`;
+}
+
+function addLateFee(loan, now = new Date()) {
+  const end = loan.returnedAt ?? now;
+  if (end <= loan.dueAt) return { ...loan, lateDays: 0, lateFeeRsd: 0 };
+
+  const dueDay = Date.parse(`${belgradeDateKey(loan.dueAt)}T00:00:00Z`);
+  const endDay = Date.parse(`${belgradeDateKey(end)}T00:00:00Z`);
+  const lateDays = Math.max(1, Math.floor((endDay - dueDay) / DAY_MS));
+  return { ...loan, lateDays, lateFeeRsd: lateDays * LATE_FEE_RSD_PER_DAY };
+}
 
 export async function searchActiveMembers(search) {
   return prisma.user.findMany({
@@ -45,7 +65,10 @@ export async function listMyLoans(memberId, { page, pageSize }) {
     prisma.loan.count({ where }),
   ]);
 
-  return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+  return {
+    items: items.map((loan) => addLateFee(loan)),
+    total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function listLoans({ page, pageSize, status }) {
@@ -61,7 +84,10 @@ export async function listLoans({ page, pageSize, status }) {
     prisma.loan.count({ where }),
   ]);
 
-  return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+  return {
+    items: items.map((loan) => addLateFee(loan)),
+    total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 async function promoteNextWaiting(tx, bookId, copyId, now) {
@@ -181,12 +207,15 @@ export async function returnLoan(loanId, actorId) {
     return { loan: returned, offer };
   });
 
-  await logActivity(actorId, 'LOAN_RETURNED', 'Loan', result.loan.id, {
-    copyId: result.loan.copyId,
-    memberId: result.loan.memberId,
+  const loan = addLateFee(result.loan, now);
+  await logActivity(actorId, 'LOAN_RETURNED', 'Loan', loan.id, {
+    copyId: loan.copyId,
+    memberId: loan.memberId,
+    lateDays: loan.lateDays,
+    lateFeeRsd: loan.lateFeeRsd,
     offeredReservationId: result.offer?.id ?? null,
   });
-  return result;
+  return { ...result, loan };
 }
 
 export async function listMyReservations(memberId) {

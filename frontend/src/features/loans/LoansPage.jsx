@@ -16,6 +16,10 @@ const STATUS_LABELS = {
 };
 const formatDate = (value) => value ? new Date(value).toLocaleDateString('sr-Latn-RS') : '—';
 const formatDateTime = (value) => value ? new Date(value).toLocaleString('sr-Latn-RS', { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+const dayWord = (days) => (days % 10 === 1 && days % 100 !== 11) ? 'dan' : 'dana';
+const formatPenalty = (loan) => loan.lateFeeRsd > 0
+  ? `${loan.lateDays} ${dayWord(loan.lateDays)} · ${new Intl.NumberFormat('sr-Latn-RS').format(loan.lateFeeRsd)} RSD`
+  : '—';
 const localDate = (date) => {
   const offset = date.getTimezoneOffset();
   return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10);
@@ -166,6 +170,7 @@ export default function LoansPage() {
     { key: 'book', header: 'Knjiga', render: (loan) => <div className="cell-stack"><span className="cell-primary">{loan.copy.book.title}</span><span className="cell-secondary">Primerak: {loan.copy.inventoryNumber}</span></div> },
     { key: 'issuedAt', header: 'Izdato', render: (loan) => formatDate(loan.issuedAt) },
     { key: 'dueAt', header: 'Rok vraćanja', render: (loan) => <span className={loan.status === 'ACTIVE' && new Date(loan.dueAt) < new Date() ? 'action action-warning' : ''}>{formatDate(loan.dueAt)}</span> },
+    { key: 'lateFeeRsd', header: 'Obračunati penal', render: (loan) => formatPenalty(loan) },
     { key: 'status', header: 'Status', render: (loan) => <Badge tone={loan.status === 'ACTIVE' ? 'neutral' : 'success'}>{STATUS_LABELS[loan.status]}</Badge> },
     ...(isLibrarian ? [{ key: 'actions', header: 'Akcije', hideHeader: true, align: 'end', width: 150, render: (loan) => loan.status === 'ACTIVE' && <Button size="sm" variant="secondary" loading={saving} onClick={() => returnLoan(loan)}>Evidentiraj vraćanje</Button> }] : []),
   ];
@@ -181,7 +186,7 @@ export default function LoansPage() {
     <>
       <PageHeader
         title={isLibrarian ? 'Pozajmice' : 'Moje pozajmice'}
-        description={isLibrarian ? 'Izdajte primerak članu i evidentirajte vraćanje. Pri vraćanju se prva rezervacija automatski nudi na 24 sata.' : 'Pregled izdatih knjiga, rokova vraćanja i ponuda iz reda čekanja.'}
+        description={isLibrarian ? 'Izdajte primerak članu i evidentirajte vraćanje. Prva rezervacija se nudi na 24 sata; kašnjenje se obračunava po 50 RSD za svaki započeti dan.' : 'Pregled izdatih knjiga, rokova vraćanja, penala i ponuda iz reda čekanja.'}
       />
       <Notice tone="success" onClose={() => setSuccess('')}>{success}</Notice>
       <Notice tone="error" onClose={() => setError('')}>{error}</Notice>
