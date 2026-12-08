@@ -1,0 +1,234 @@
+import { prisma } from '../../lib/prisma.js';
+import { AppError } from '../../utils/AppError.js';
+
+export const CATALOG_ACTIONS = Object.freeze({
+  BOOK_CREATED: 'BOOK_CREATED',
+  BOOK_UPDATED: 'BOOK_UPDATED',
+  BOOK_DELETED: 'BOOK_DELETED',
+  COPY_CREATED: 'COPY_CREATED',
+  COPY_STATUS_CHANGED: 'COPY_STATUS_CHANGED',
+  COPY_DELETED: 'COPY_DELETED',
+});
+
+// Statusi koje bibliotekar menja ručno. RESERVED i LOANED postavlja modul pozajmica.
+const MANUAL_STATUSES = ['AVAILABLE', 'UNAVAILABLE'];
+
+const bookInclude = {
+  authors: { select: { id: true, name: true }, orderBy: { name: 'asc' } },
+  genres: { select: { id: true, name: true }, orderBy: { name: 'asc' } },
+};
+
+// Imena autora/žanrova pretvara u connectOrCreate, pa nepostojeći nastaju automatski.
+function connectByName(names) {
+  return names.map((name) => ({ where: { name }, create: { name } }));
+}
+
+async function countCopiesByStatus(bookIds) {
+  const rows = await prisma.copy.groupBy({
+    by: ['bookId', 'status'],
+    where: { bookId: { in: bookIds } },
+    _count: { _all: true },
+  });
+
+  const counts = {};
+  for (const id of bookIds) {
+    counts[id] = { total: 0, AVAILABLE: 0, RESERVED: 0, LOANED: 0, UNAVAILABLE: 0 };
+  }
+  for (const row of rows) {
+    counts[row.bookId][row.status] = row._count._all;
+    counts[row.bookId].total += row._count._all;
+  }
+  return counts;
+}
+
+function withAvailability(book, count) {
+  return {
+    ...book,
+    totalCopies: count.total,
+    availableCopies: count.AVAILABLE,
+    isAvailable: count.AVAILABLE > 0,
+  };
+}
+
+async function findBookOrThrow(id) {
+  const book = await prisma.book.findUnique({ where: { id }, include: bookInclude });
+  if (!book) throw new AppError(404, 'BOOK_NOT_FOUND', 'Knjiga ne postoji');
+  return book;
+}
+
+async function findCopyOrThrow(id) {
+  const copy = await prisma.copy.findUnique({ where: { id } });
+  if (!copy) throw new AppError(404, 'COPY_NOT_FOUND', 'Primerak ne postoji');
+  return copy;
+}
+
+// Prisma baca P2002 kada se prekrši @unique (isti ISBN ili inventarski broj).
+function rethrowUnique(err, code, message) {
+  if (err.code === 'P2002') throw new AppError(409, code, message);
+  throw err;
+}
+
+export async function listBooks({ page, pageSize, search, authorId, genreId, available, sort }) {
+  const where = {
+    ...(search && {
+      OR: [
+        { title: { contains: search, mode: 'insensitive' } },
+        { isbn: { contains: search } },
+        { authors: { some: { name: { contains: search, mode: 'insensitive' } } } },
+      ],
+    }),
+    ...(authorId && { authors: { some: { id: authorId } } }),
+    ...(genreId && { genres: { some: { id: genreId } } }),
+    ...(available && { copies: { some: { status: 'AVAILABLE' } } }),
+  };
+
+  const orderBy = sort === 'newest' ? { createdAt: 'desc' } : { title: 'asc' };
+
+  const [books, total] = await prisma.$transaction([
+    prisma.book.findMany({
+      where,
+      include: bookInclude,
+      orderBy,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.book.count({ where }),
+  ]);
+
+  const counts = await countCopiesByStatus(books.map((b) => b.id));
+
+  return {
+    items: books.map((b) => withAvailability(b, counts[b.id])),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
+export async function getBook(id) {
+  const book = await prisma.book.findUnique({
+    where: { id },
+    include: { ...bookInclude, copies: { orderBy: { inventoryNumber: 'asc' } } },
+  });
+  if (!book) throw new AppError(404, 'BOOK_NOT_FOUND', 'Knjiga ne postoji');
+
+  const counts = await countCopiesByStatus([id]);
+  return { ...withAvailability(book, counts[id]), copiesByStatus: counts[id] };
+}
+
+export async function getAvailability(id) {
+  await findBookOrThrow(id);
+  const counts = await countCopiesByStatus([id]);
+  return { bookId: id, ...counts[id], isAvailable: counts[id].AVAILABLE > 0 };
+}
+
+export async function createBook({ authors = [], genres = [], ...data }) {
+  try {
+    return await prisma.book.create({
+      data: {
+        ...data,
+        authors: { connectOrCreate: connectByName(authors) },
+        genres: { connectOrCreate: connectByName(genres) },
+      },
+      include: bookInclude,
+    });
+  } catch (err) {
+    rethrowUnique(err, 'ISBN_TAKEN', 'Knjiga sa ovim ISBN-om već postoji');
+  }
+}
+
+export async function updateBook(id, { authors, genres, ...data }) {
+  await findBookOrThrow(id);
+  try {
+    return await prisma.book.update({
+      where: { id },
+      data: {
+        ...data,
+        // set: [] prvo skida stare veze, pa se dodaju nove
+        ...(authors && { authors: { set: [], connectOrCreate: connectByName(authors) } }),
+        ...(genres && { genres: { set: [], connectOrCreate: connectByName(genres) } }),
+      },
+      include: bookInclude,
+    });
+  } catch (err) {
+    rethrowUnique(err, 'ISBN_TAKEN', 'Knjiga sa ovim ISBN-om već postoji');
+  }
+}
+
+export async function deleteBook(id) {
+  const book = await findBookOrThrow(id);
+  const copies = await prisma.copy.count({ where: { bookId: id } });
+  if (copies > 0) {
+    throw new AppError(409, 'BOOK_HAS_COPIES', 'Knjiga ima primerke. Prvo obrišite ili otpišite primerke.');
+  }
+  await prisma.book.delete({ where: { id } });
+  return book;
+}
+
+export async function addCopy(bookId, inventoryNumber) {
+  await findBookOrThrow(bookId);
+  try {
+    return await prisma.copy.create({ data: { bookId, inventoryNumber } });
+  } catch (err) {
+    rethrowUnique(err, 'INVENTORY_NUMBER_TAKEN', 'Primerak sa ovim inventarskim brojem već postoji');
+  }
+}
+
+export async function setCopyStatus(id, status) {
+  const copy = await findCopyOrThrow(id);
+  if (!MANUAL_STATUSES.includes(copy.status)) {
+    throw new AppError(409, 'COPY_IN_USE', 'Primerak je izdat ili rezervisan i ne može se ručno menjati');
+  }
+  if (copy.status === status) return { copy, previous: status };
+
+  const updated = await prisma.copy.update({ where: { id }, data: { status } });
+  return { copy: updated, previous: copy.status };
+}
+
+export async function deleteCopy(id) {
+  const copy = await findCopyOrThrow(id);
+  if (!MANUAL_STATUSES.includes(copy.status)) {
+    throw new AppError(409, 'COPY_IN_USE', 'Primerak je izdat ili rezervisan i ne može se obrisati');
+  }
+  await prisma.copy.delete({ where: { id } });
+  return copy;
+}
+
+export function listAuthors() {
+  return prisma.author.findMany({ orderBy: { name: 'asc' } });
+}
+
+export function listGenres() {
+  return prisma.genre.findMany({ orderBy: { name: 'asc' } });
+}
+
+// Open Library: po ISBN-u vraća podatke za popunjavanje forme. Ništa se ne upisuje u bazu.
+export async function lookupIsbn(isbn) {
+  const key = `ISBN:${isbn}`;
+  const url = `https://openlibrary.org/api/books?bibkeys=${key}&format=json&jscmd=data`;
+
+  let data;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    data = await res.json();
+  } catch {
+    throw new AppError(502, 'OPEN_LIBRARY_UNAVAILABLE', 'Open Library trenutno nije dostupna');
+  }
+
+  const info = data[key];
+  if (!info) throw new AppError(404, 'ISBN_NOT_FOUND', 'Knjiga sa ovim ISBN-om nije pronađena na Open Library');
+
+  const year = Number(info.publish_date?.match(/\d{4}/)?.[0]);
+
+  return {
+    isbn,
+    title: info.title,
+    authors: info.authors?.map((a) => a.name) ?? [],
+    genres: info.subjects?.slice(0, 3).map((s) => s.name) ?? [],
+    publishedYear: Number.isInteger(year) ? year : null,
+    coverUrl: info.cover?.medium ?? null,
+    description: typeof info.notes === 'string' ? info.notes : (info.notes?.value ?? null),
+  };
+}

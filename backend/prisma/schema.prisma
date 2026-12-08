@@ -11,25 +11,24 @@ datasource db {
 }
 
 enum Role {
-  MEMBER     // član
-  LIBRARIAN  // bibliotekar
-  MODERATOR  // moderator
-  ADMIN      // administrator
+  MEMBER // član
+  LIBRARIAN // bibliotekar
+  MODERATOR // moderator
+  ADMIN // administrator
 }
 
 model User {
-  id           Int        @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   firstName    String
   lastName     String
-  email        String     @unique
+  email        String   @unique
   passwordHash String
-  role         Role       @default(MEMBER)
-  isActive     Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  role         Role     @default(MEMBER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  activities   AuditLog[]
-
+  activities AuditLog[]
 
   // Osoba 3 dodaje npr.:  loans Loan[]  reservations Reservation[]
   loans        Loan[]
@@ -41,8 +40,8 @@ model AuditLog {
   // null kada akciju nije izvršio ulogovan korisnik (npr. neuspešan login)
   userId     Int?
   user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action     String   // npr. USER_LOGGED_IN, BOOK_CREATED, LOAN_ISSUED
-  entityType String?  // npr. User, Book, Loan
+  action     String // npr. USER_LOGGED_IN, BOOK_CREATED, LOAN_ISSUED
+  entityType String? // npr. User, Book, Loan
   entityId   Int?
   details    Json?
   createdAt  DateTime @default(now())
@@ -51,7 +50,6 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
 }
-
 
 enum LoanStatus {
   ACTIVE
@@ -71,6 +69,7 @@ model Loan {
   memberId   Int
   member     User       @relation(fields: [memberId], references: [id], onDelete: Restrict)
   copyId     Int
+  copy       Copy       @relation(fields: [copyId], references: [id], onDelete: Restrict)
   issuedAt   DateTime   @default(now())
   dueAt      DateTime
   returnedAt DateTime?
@@ -81,16 +80,72 @@ model Loan {
 }
 
 model Reservation {
-  id           Int               @id @default(autoincrement())
-  memberId     Int
-  member       User              @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  bookId       Int
+  id            Int               @id @default(autoincrement())
+  memberId      Int
+  member        User              @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  bookId        Int
+  book          Book              @relation(fields: [bookId], references: [id], onDelete: Restrict)
   offeredCopyId Int?
-  status       ReservationStatus @default(WAITING)
-  createdAt    DateTime          @default(now())
-  offeredAt    DateTime?
-  expiresAt    DateTime?
+  offeredCopy   Copy?             @relation("ReservationOfferedCopy", fields: [offeredCopyId], references: [id], onDelete: SetNull)
+  status        ReservationStatus @default(WAITING)
+  createdAt     DateTime          @default(now())
+  offeredAt     DateTime?
+  expiresAt     DateTime?
 
   @@index([bookId, status, createdAt])
   @@index([memberId, status])
+}
+
+// Modul: katalog i inventar (Osoba 2).
+
+enum CopyStatus {
+  AVAILABLE
+  RESERVED
+  LOANED
+  UNAVAILABLE // oštećen ili otpisan
+}
+
+model Book {
+  id            Int      @id @default(autoincrement())
+  title         String
+  isbn          String?  @unique
+  description   String?
+  publishedYear Int?
+  language      String?
+  coverUrl      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  authors      Author[]
+  genres       Genre[]
+  copies       Copy[]
+  reservations Reservation[]
+
+  @@index([title])
+}
+
+model Copy {
+  id                  Int           @id @default(autoincrement())
+  inventoryNumber     String        @unique
+  status              CopyStatus    @default(AVAILABLE)
+  bookId              Int
+  book                Book          @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  loans               Loan[]
+  offeredReservations Reservation[] @relation("ReservationOfferedCopy")
+
+  @@index([bookId, status])
+}
+
+model Author {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
 }
