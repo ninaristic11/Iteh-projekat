@@ -1,6 +1,8 @@
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../utils/AppError.js';
 import { logActivity } from '../audit/audit.service.js';
+import { sendEmail } from '../notifications/notifications.service.js';
+import { bookAvailable, loanReminder, overdueReminder, reservationConfirmation } from '../notifications/notifications.templates.js';
 
 const loanInclude = {
   copy: { include: { book: { select: { id: true, title: true, isbn: true } } } },
@@ -16,6 +18,54 @@ const ACTIVE_RESERVATION_STATUSES = ['WAITING', 'OFFERED', 'ACCEPTED'];
 const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
 const LATE_FEE_RSD_PER_DAY = 50;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+function formatEmailDateTime(value) {
+  return new Intl.DateTimeFormat('sr-Latn-RS', {
+    timeZone: 'Europe/Belgrade', dateStyle: 'medium', timeStyle: 'short',
+  }).format(value);
+}
+
+async function sendEmailSafely(to, subject, html, eventName) {
+  try {
+    await sendEmail(to, subject, html);
+    return true;
+  } catch (error) {
+    console.error(`Email obaveštenje nije poslato (${eventName}):`, error.message);
+    return false;
+  }
+}
+
+async function notifyReservationJoined(reservation) {
+  const member = await prisma.user.findUnique({
+    where: { id: reservation.memberId },
+    select: { firstName: true, lastName: true, email: true },
+  });
+  if (!member) return;
+
+  await sendEmailSafely(
+    member.email,
+    `Potvrda reda čekanja: ${reservation.book.title}`,
+    reservationConfirmation(`${member.firstName} ${member.lastName}`, reservation.book.title),
+    'reservation joined',
+  );
+}
+
+async function notifyBookAvailable(offer) {
+  if (!offer) return;
+  const member = await prisma.user.findUnique({
+    where: { id: offer.memberId },
+    select: { firstName: true, lastName: true, email: true },
+  });
+  if (!member) return;
+
+  const deadline = formatEmailDateTime(offer.expiresAt);
+  await sendEmailSafely(
+    member.email,
+    `Ponuda knjige: ${offer.book.title}`,
+    bookAvailable(`${member.firstName} ${member.lastName}`, offer.book.title, deadline),
+    'book available',
+  );
+}
 
 function belgradeDateKey(value) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -215,6 +265,7 @@ export async function returnLoan(loanId, actorId) {
     lateFeeRsd: loan.lateFeeRsd,
     offeredReservationId: result.offer?.id ?? null,
   });
+  if (result.offer) await notifyBookAvailable(result.offer);
   return { ...result, loan };
 }
 
@@ -245,6 +296,7 @@ export async function joinWaitlist(memberId, bookId) {
   });
 
   await logActivity(memberId, 'RESERVATION_CREATED', 'Reservation', reservation.id, { bookId });
+  await notifyReservationJoined(reservation);
   return reservation;
 }
 
@@ -270,11 +322,12 @@ export async function decideOffer(memberId, reservationId, decision) {
     }
 
     if (decision === 'ACCEPT') {
-      return tx.reservation.update({
+      const accepted = await tx.reservation.update({
         where: { id: reservationId },
         data: { status: 'ACCEPTED' },
         include: reservationInclude,
       });
+      return { reservation: accepted, nextOffer: null };
     }
 
     const declined = await tx.reservation.update({
@@ -282,13 +335,15 @@ export async function decideOffer(memberId, reservationId, decision) {
       data: { status: 'CANCELLED', offeredCopyId: null, offeredAt: null, expiresAt: null },
       include: reservationInclude,
     });
-    await promoteNextWaiting(tx, current.bookId, current.offeredCopyId, now);
-    return declined;
+    const nextOffer = await promoteNextWaiting(tx, current.bookId, current.offeredCopyId, now);
+    return { reservation: declined, nextOffer };
   });
 
+  const reservation = result.reservation;
   await logActivity(memberId, decision === 'ACCEPT' ? 'RESERVATION_ACCEPTED' : 'RESERVATION_DECLINED',
-    'Reservation', result.id, { bookId: result.bookId });
-  return result;
+    'Reservation', reservation.id, { bookId: reservation.bookId });
+  if (result.nextOffer) await notifyBookAvailable(result.nextOffer);
+  return reservation;
 }
 
 export async function cancelWaitlistEntry(memberId, reservationId) {
@@ -317,10 +372,10 @@ export async function processExpiredOffers() {
   });
 
   for (const entry of expired) {
-    const changed = await prisma.$transaction(async (tx) => {
+    const outcome = await prisma.$transaction(async (tx) => {
       const current = await tx.reservation.findUnique({ where: { id: entry.id } });
       if (current?.status !== 'OFFERED' || !current.expiresAt || current.expiresAt > now || !current.offeredCopyId) {
-        return false;
+        return { changed: false, nextOffer: null };
       }
 
       const copyId = current.offeredCopyId;
@@ -339,11 +394,70 @@ export async function processExpiredOffers() {
         bookId: current.bookId,
         nextReservationId: nextOffer?.id ?? null,
       });
-      return true;
+      return { changed: true, nextOffer };
     });
 
-    if (changed) console.log('Istekla ponuda obrađena za rezervaciju ' + entry.id);
+    if (outcome.changed) {
+      if (outcome.nextOffer) await notifyBookAvailable(outcome.nextOffer);
+      console.log('Istekla ponuda obrađena za rezervaciju ' + entry.id);
+    }
   }
 
   return expired.length;
+}
+
+export async function processLoanEmailReminders() {
+  const now = new Date();
+  const reminderCutoff = new Date(now.getTime() + DAY_MS);
+  const [dueSoonLoans, overdueLoans, sentReminders] = await Promise.all([
+    prisma.loan.findMany({
+      where: { status: 'ACTIVE', dueAt: { gt: now, lte: reminderCutoff } },
+      include: loanInclude,
+    }),
+    prisma.loan.findMany({
+      where: { status: 'ACTIVE', dueAt: { lt: now } },
+      include: loanInclude,
+    }),
+    prisma.auditLog.findMany({
+      where: {
+        entityType: 'Loan',
+        action: { in: ['LOAN_DUE_REMINDER_SENT', 'LOAN_OVERDUE_REMINDER_SENT'] },
+        entityId: { not: null },
+      },
+      select: { action: true, entityId: true },
+    }),
+  ]);
+
+  const sentDueIds = new Set(sentReminders
+    .filter((entry) => entry.action === 'LOAN_DUE_REMINDER_SENT')
+    .map((entry) => entry.entityId));
+  const sentOverdueIds = new Set(sentReminders
+    .filter((entry) => entry.action === 'LOAN_OVERDUE_REMINDER_SENT')
+    .map((entry) => entry.entityId));
+
+  for (const loan of dueSoonLoans) {
+    if (sentDueIds.has(loan.id)) continue;
+    const sent = await sendEmailSafely(
+      loan.member.email,
+      `Rok vraćanja se približava: ${loan.copy.book.title}`,
+      loanReminder(`${loan.member.firstName} ${loan.member.lastName}`, loan.copy.book.title, formatEmailDateTime(loan.dueAt)),
+      'loan due reminder',
+    );
+    if (sent) {
+      await logActivity(null, 'LOAN_DUE_REMINDER_SENT', 'Loan', loan.id, { dueAt: loan.dueAt.toISOString() });
+    }
+  }
+
+  for (const loan of overdueLoans) {
+    if (sentOverdueIds.has(loan.id)) continue;
+    const sent = await sendEmailSafely(
+      loan.member.email,
+      `Istekao je rok za vraćanje: ${loan.copy.book.title}`,
+      overdueReminder(`${loan.member.firstName} ${loan.member.lastName}`, loan.copy.book.title, formatEmailDateTime(loan.dueAt)),
+      'loan overdue reminder',
+    );
+    if (sent) {
+      await logActivity(null, 'LOAN_OVERDUE_REMINDER_SENT', 'Loan', loan.id, { dueAt: loan.dueAt.toISOString() });
+    }
+  }
 }

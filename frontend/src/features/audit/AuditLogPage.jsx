@@ -23,6 +23,8 @@ const ACTION_LABELS = {
   COPY_DELETED: 'Obrisan primerak',
   LOAN_ISSUED: 'Izdata knjiga',
   LOAN_RETURNED: 'Vraćena knjiga',
+  LOAN_DUE_REMINDER_SENT: 'Poslat podsetnik za rok vraćanja',
+  LOAN_OVERDUE_REMINDER_SENT: 'Poslato obaveštenje o kašnjenju',
   RESERVATION_CREATED: 'Ulazak u red čekanja',
   RESERVATION_ACCEPTED: 'Prihvaćena ponuda',
   RESERVATION_DECLINED: 'Odbijena ponuda',

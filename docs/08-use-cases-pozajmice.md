@@ -14,6 +14,7 @@
 - **Preduslovi:** postoji aktivna pozajmica za primerak.
 - **Osnovni tok:** bibliotekar evidentira vraćanje. Sistem čuva vreme vraćanja, zatvara pozajmicu, obračunava kašnjenje po stopi od **50 RSD za svaki započeti kalendarski dan kašnjenja** u vremenskoj zoni `Europe/Belgrade` i beleži vraćanje i iznos u istoriji aktivnosti.
 - **Nastavak sa redom čekanja:** ako postoje članovi koji čekaju naslov, sistem primerak rezerviše i šalje ponudu prvom članu u redu na 24 sata. Ako red ne postoji, primerak postaje dostupan.
+- **Obaveštenje:** ako primerak bude ponuđen članu iz reda, sistem mu šalje email sa krajnjim rokom od 24 sata. Greška pri slanju emaila ne poništava vraćanje.
 - **Ishod:** vraćanje i eventualni penal su evidentirani; primerak je dostupan ili ponuđen članu iz reda.
 
 ## UC-3.3 Ulazak u red čekanja
@@ -22,6 +23,7 @@
 - **Preduslovi:** član je prijavljen i za naslov nema dostupnih primeraka.
 - **Osnovni tok:** član izabere naslov i uđe u red. Sistem kreira rezervaciju sa statusom `WAITING` i vremenom prijave.
 - **Alternativni tok:** ako je primerak u međuvremenu postao dostupan ili član već ima aktivnu rezervaciju za isti naslov, sistem odbija zahtev.
+- **Obaveštenje:** sistem šalje članu email potvrdu ulaska u red. Potvrda nije ponuda primerka.
 - **Ishod:** član čeka u redu za izabrani naslov.
 
 ## UC-3.4 Prihvatanje ili odbijanje ponude
@@ -30,6 +32,7 @@
 - **Preduslovi:** status rezervacije je `OFFERED` i nije istekao rok ponude.
 - **Osnovni tok:** sistem postavlja ponudu na 24 sata. Član može da je prihvati; tada rezervacija prelazi u `ACCEPTED`, a bibliotekar može da izda rezervisani primerak tom članu.
 - **Alternativni tokovi:** član može da odbije ponudu ili da ne odgovori do isteka roka. Član koji odbije ponudu napušta taj red i sistem nudi primerak sledećem. Ako član ne odgovori do isteka roka, vraća se na kraj reda, a ponuda prelazi sledećem članu. Ako nema drugog člana, ponovo se razmatra postojeći red.
+- **Obaveštenja:** kada se primerak ponudi sledećem članu posle odbijanja ili isteka, sistem mu šalje email sa rokom ponude. Dnevni posao šalje i jedan podsetnik u poslednja 24 sata pre roka vraćanja i jedno obaveštenje nakon isteka roka.
 - **Ishod:** ponuda je prihvaćena, odbijena ili je istekla; red i status primerka su ažurirani.
 
 ## Dijagram sekvence: izdavanje primerka

@@ -35,21 +35,25 @@ function emailLayout(title, content) {
 
 // Potvrda rezervacije knjige
 export function reservationConfirmation(userName, bookTitle) {
-  return emailLayout('Potvrda rezervacije', `
+  return emailLayout('Potvrda ulaska u red čekanja', `
     <p>Poštovani/a ${escapeHtml(userName)},</p>
-    <p>Uspešno ste rezervisali knjigu
+    <p>Uspešno ste se prijavili u red čekanja za knjigu
        <strong>${escapeHtml(bookTitle)}</strong>.</p>
-    <p>Obavestićemo vas kada knjiga bude spremna
-       za preuzimanje.</p>
+    <p>Poslaćemo vam email kada vam primerak bude ponuđen.</p>
   `);
 }
 
 // Obaveštenje o dostupnosti knjige
-export function bookAvailable(userName, bookTitle) {
+export function bookAvailable(userName, bookTitle, expiresAt) {
+  const deadline = expiresAt
+    ? `<p>Ponudu prihvatite najkasnije do <strong>${escapeHtml(expiresAt)}</strong>.</p>`
+    : '<p>Ponudu možete prihvatiti u roku od 24 sata.</p>';
+
   return emailLayout('Knjiga je dostupna', `
     <p>Poštovani/a ${escapeHtml(userName)},</p>
-    <p>Knjiga <strong>${escapeHtml(bookTitle)}</strong>
-       koju ste rezervisali sada je dostupna.</p>
+    <p>Dobili ste ponudu za primerak knjige
+       <strong>${escapeHtml(bookTitle)}</strong>.</p>
+    ${deadline}
     <p>Možete je preuzeti u biblioteci.</p>
   `);
 }
