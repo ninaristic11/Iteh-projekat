@@ -1,0 +1,320 @@
+import { prisma } from '../../lib/prisma.js';
+import { AppError } from '../../utils/AppError.js';
+import { logActivity } from '../audit/audit.service.js';
+
+const loanInclude = {
+  copy: { include: { book: { select: { id: true, title: true, isbn: true } } } },
+  member: { select: { id: true, firstName: true, lastName: true, email: true } },
+};
+
+const reservationInclude = {
+  book: { select: { id: true, title: true, isbn: true } },
+  offeredCopy: { select: { id: true, inventoryNumber: true, status: true } },
+};
+
+const ACTIVE_RESERVATION_STATUSES = ['WAITING', 'OFFERED', 'ACCEPTED'];
+const OFFER_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export async function searchActiveMembers(search) {
+  return prisma.user.findMany({
+    where: {
+      role: 'MEMBER',
+      isActive: true,
+      OR: [
+        { email: { contains: search, mode: 'insensitive' } },
+        { firstName: { contains: search, mode: 'insensitive' } },
+        { lastName: { contains: search, mode: 'insensitive' } },
+      ],
+    },
+    select: { id: true, firstName: true, lastName: true, email: true },
+    orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
+    take: 20,
+  });
+}
+
+export async function listMyLoans(memberId, { page, pageSize }) {
+  const where = { memberId };
+  const [items, total] = await prisma.$transaction([
+    prisma.loan.findMany({
+      where,
+      include: loanInclude,
+      orderBy: { issuedAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.loan.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+export async function listLoans({ page, pageSize, status }) {
+  const where = status ? { status } : {};
+  const [items, total] = await prisma.$transaction([
+    prisma.loan.findMany({
+      where,
+      include: loanInclude,
+      orderBy: [{ status: 'asc' }, { dueAt: 'asc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.loan.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+}
+
+async function promoteNextWaiting(tx, bookId, copyId, now) {
+  const next = await tx.reservation.findFirst({
+    where: { bookId, status: 'WAITING' },
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+  });
+
+  if (!next) {
+    await tx.copy.update({ where: { id: copyId }, data: { status: 'AVAILABLE' } });
+    return null;
+  }
+
+  const offer = await tx.reservation.update({
+    where: { id: next.id },
+    data: {
+      status: 'OFFERED',
+      offeredCopyId: copyId,
+      offeredAt: now,
+      expiresAt: new Date(now.getTime() + OFFER_WINDOW_MS),
+    },
+    include: reservationInclude,
+  });
+  await tx.copy.update({ where: { id: copyId }, data: { status: 'RESERVED' } });
+  return offer;
+}
+
+export async function issueLoan({ memberId, copyId, dueAt }, actorId) {
+  const now = new Date();
+  if (dueAt <= now) {
+    throw new AppError(422, 'INVALID_DUE_DATE', 'Rok vraćanja mora biti u budućnosti');
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const member = await tx.user.findUnique({ where: { id: memberId } });
+    if (!member || member.role !== 'MEMBER' || !member.isActive) {
+      throw new AppError(404, 'ACTIVE_MEMBER_NOT_FOUND', 'Aktivan član ne postoji');
+    }
+
+    const copy = await tx.copy.findUnique({ where: { id: copyId } });
+    if (!copy) throw new AppError(404, 'COPY_NOT_FOUND', 'Primerak ne postoji');
+
+    let acceptedReservation = null;
+    if (copy.status === 'RESERVED') {
+      acceptedReservation = await tx.reservation.findFirst({
+        where: { offeredCopyId: copyId, memberId, status: 'ACCEPTED' },
+      });
+      if (!acceptedReservation) {
+        throw new AppError(409, 'COPY_RESERVED', 'Primerak je rezervisan za drugog člana');
+      }
+    } else if (copy.status === 'AVAILABLE') {
+      const waiting = await tx.reservation.findFirst({
+        where: { bookId: copy.bookId, status: { in: ['WAITING', 'OFFERED'] } },
+      });
+      if (waiting) {
+        throw new AppError(409, 'WAITLIST_HAS_PRIORITY', 'Primerak prvo treba ponuditi članu iz reda čekanja');
+      }
+    } else {
+      throw new AppError(409, 'COPY_NOT_AVAILABLE', 'Primerak nije dostupan za izdavanje');
+    }
+
+    const changed = await tx.copy.updateMany({
+      where: { id: copyId, status: copy.status },
+      data: { status: 'LOANED' },
+    });
+    if (changed.count !== 1) {
+      throw new AppError(409, 'COPY_STATUS_CHANGED', 'Status primerka se promenio. Osvežite prikaz i pokušajte ponovo.');
+    }
+
+    const loan = await tx.loan.create({
+      data: { memberId, copyId, dueAt },
+      include: loanInclude,
+    });
+
+    if (acceptedReservation) {
+      await tx.reservation.update({
+        where: { id: acceptedReservation.id },
+        data: { status: 'FULFILLED' },
+      });
+    }
+
+    return loan;
+  });
+
+  await logActivity(actorId, 'LOAN_ISSUED', 'Loan', result.id, {
+    memberId,
+    copyId,
+    dueAt: result.dueAt.toISOString(),
+  });
+  return result;
+}
+
+export async function returnLoan(loanId, actorId) {
+  const now = new Date();
+  const result = await prisma.$transaction(async (tx) => {
+    const loan = await tx.loan.findUnique({
+      where: { id: loanId },
+      include: { copy: { include: { book: { select: { id: true, title: true } } } } },
+    });
+    if (!loan) throw new AppError(404, 'LOAN_NOT_FOUND', 'Pozajmica ne postoji');
+    if (loan.status !== 'ACTIVE') throw new AppError(409, 'LOAN_ALREADY_RETURNED', 'Pozajmica je već vraćena');
+
+    const changed = await tx.copy.updateMany({
+      where: { id: loan.copyId, status: 'LOANED' },
+      data: { status: 'AVAILABLE' },
+    });
+    if (changed.count !== 1) {
+      throw new AppError(409, 'COPY_STATUS_MISMATCH', 'Primerak nije u statusu izdat');
+    }
+
+    const returned = await tx.loan.update({
+      where: { id: loanId },
+      data: { status: 'RETURNED', returnedAt: now },
+      include: loanInclude,
+    });
+    const offer = await promoteNextWaiting(tx, loan.copy.bookId, loan.copyId, now);
+    return { loan: returned, offer };
+  });
+
+  await logActivity(actorId, 'LOAN_RETURNED', 'Loan', result.loan.id, {
+    copyId: result.loan.copyId,
+    memberId: result.loan.memberId,
+    offeredReservationId: result.offer?.id ?? null,
+  });
+  return result;
+}
+
+export async function listMyReservations(memberId) {
+  return prisma.reservation.findMany({
+    where: { memberId },
+    include: reservationInclude,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  });
+}
+
+export async function joinWaitlist(memberId, bookId) {
+  const reservation = await prisma.$transaction(async (tx) => {
+    const book = await tx.book.findUnique({ where: { id: bookId }, select: { id: true } });
+    if (!book) throw new AppError(404, 'BOOK_NOT_FOUND', 'Knjiga ne postoji');
+
+    const availableCopies = await tx.copy.count({ where: { bookId, status: 'AVAILABLE' } });
+    if (availableCopies > 0) {
+      throw new AppError(409, 'BOOK_AVAILABLE', 'Knjiga trenutno ima dostupan primerak');
+    }
+
+    const existing = await tx.reservation.findFirst({
+      where: { memberId, bookId, status: { in: ACTIVE_RESERVATION_STATUSES } },
+    });
+    if (existing) throw new AppError(409, 'ALREADY_IN_WAITLIST', 'Već ste u redu čekanja za ovu knjigu');
+
+    return tx.reservation.create({ data: { memberId, bookId }, include: reservationInclude });
+  });
+
+  await logActivity(memberId, 'RESERVATION_CREATED', 'Reservation', reservation.id, { bookId });
+  return reservation;
+}
+
+export async function decideOffer(memberId, reservationId, decision) {
+  const now = new Date();
+  const initial = await prisma.reservation.findUnique({ where: { id: reservationId } });
+  if (!initial || initial.memberId !== memberId) {
+    throw new AppError(404, 'RESERVATION_NOT_FOUND', 'Rezervacija ne postoji');
+  }
+  if (initial.status !== 'OFFERED' || !initial.offeredCopyId || !initial.expiresAt) {
+    throw new AppError(409, 'OFFER_NOT_ACTIVE', 'Za ovu rezervaciju nema aktivne ponude');
+  }
+
+  if (initial.expiresAt <= now) {
+    await processExpiredOffers();
+    throw new AppError(409, 'OFFER_EXPIRED', 'Ponuda je istekla i prosleđena je sledećem članu');
+  }
+
+  const result = await prisma.$transaction(async (tx) => {
+    const current = await tx.reservation.findUnique({ where: { id: reservationId } });
+    if (!current || current.memberId !== memberId || current.status !== 'OFFERED' || current.expiresAt <= now) {
+      throw new AppError(409, 'OFFER_NO_LONGER_ACTIVE', 'Ponuda više nije aktivna');
+    }
+
+    if (decision === 'ACCEPT') {
+      return tx.reservation.update({
+        where: { id: reservationId },
+        data: { status: 'ACCEPTED' },
+        include: reservationInclude,
+      });
+    }
+
+    const declined = await tx.reservation.update({
+      where: { id: reservationId },
+      data: { status: 'CANCELLED', offeredCopyId: null, offeredAt: null, expiresAt: null },
+      include: reservationInclude,
+    });
+    await promoteNextWaiting(tx, current.bookId, current.offeredCopyId, now);
+    return declined;
+  });
+
+  await logActivity(memberId, decision === 'ACCEPT' ? 'RESERVATION_ACCEPTED' : 'RESERVATION_DECLINED',
+    'Reservation', result.id, { bookId: result.bookId });
+  return result;
+}
+
+export async function cancelWaitlistEntry(memberId, reservationId) {
+  const reservation = await prisma.reservation.findUnique({ where: { id: reservationId } });
+  if (!reservation || reservation.memberId !== memberId) {
+    throw new AppError(404, 'RESERVATION_NOT_FOUND', 'Rezervacija ne postoji');
+  }
+  if (reservation.status !== 'WAITING') {
+    throw new AppError(409, 'RESERVATION_CANNOT_CANCEL', 'Može se otkazati samo čekanje u redu');
+  }
+
+  const cancelled = await prisma.reservation.update({
+    where: { id: reservationId },
+    data: { status: 'CANCELLED' },
+    include: reservationInclude,
+  });
+  await logActivity(memberId, 'RESERVATION_CANCELLED', 'Reservation', cancelled.id, { bookId: cancelled.bookId });
+  return cancelled;
+}
+
+export async function processExpiredOffers() {
+  const now = new Date();
+  const expired = await prisma.reservation.findMany({
+    where: { status: 'OFFERED', expiresAt: { lte: now } },
+    select: { id: true, memberId: true, bookId: true, offeredCopyId: true },
+  });
+
+  for (const entry of expired) {
+    const changed = await prisma.$transaction(async (tx) => {
+      const current = await tx.reservation.findUnique({ where: { id: entry.id } });
+      if (current?.status !== 'OFFERED' || !current.expiresAt || current.expiresAt > now || !current.offeredCopyId) {
+        return false;
+      }
+
+      const copyId = current.offeredCopyId;
+      await tx.reservation.update({
+        where: { id: current.id },
+        data: {
+          status: 'WAITING',
+          createdAt: now,
+          offeredCopyId: null,
+          offeredAt: null,
+          expiresAt: null,
+        },
+      });
+      const nextOffer = await promoteNextWaiting(tx, current.bookId, copyId, now);
+      await logActivity(null, 'RESERVATION_EXPIRED', 'Reservation', current.id, {
+        bookId: current.bookId,
+        nextReservationId: nextOffer?.id ?? null,
+      });
+      return true;
+    });
+
+    if (changed) console.log('Istekla ponuda obrađena za rezervaciju ' + entry.id);
+  }
+
+  return expired.length;
+}

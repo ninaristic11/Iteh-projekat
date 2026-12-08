@@ -5,7 +5,7 @@ import { ROLES } from './roles.js';
 export const NAV_ITEMS = [
   { to: '/', label: 'Početna', icon: 'home', roles: null, home: false },
   // Osoba 2: { to: '/catalog', label: 'Katalog', icon: 'book', roles: null, description: 'Pretraga naslova i dostupnih primeraka' },
-  // Osoba 3: { to: '/loans', label: 'Moje pozajmice', icon: 'book', roles: [ROLES.MEMBER], description: '...' },
+  { to: '/loans', label: 'Pozajmice', icon: 'book', roles: [ROLES.MEMBER, ROLES.LIBRARIAN], description: 'Pregled pozajmica, izdavanje, vraćanje i red čekanja' },
   // Osoba 4: { to: '/dashboard', label: 'Dashboard', icon: 'chart', roles: [ROLES.LIBRARIAN, ROLES.ADMIN], description: '...' },
   {
     to: '/members',

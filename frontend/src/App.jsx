@@ -11,6 +11,7 @@ import RegisterPage from './features/auth/RegisterPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
 import MembersPage from './features/users/MembersPage.jsx';
 import AuditLogPage from './features/audit/AuditLogPage.jsx';
+import LoansPage from './features/loans/LoansPage.jsx';
 
 export default function App() {
   return (
@@ -35,7 +36,9 @@ export default function App() {
           <Route path="/audit-log" element={<AuditLogPage />} />
         </Route>
 
-        {/* Osoba 2: /catalog, /books/:id ...  Osoba 3: /loans, /reservations ...  Osoba 4: /dashboard ... */}
+        <Route element={<ProtectedRoute roles={[ROLES.MEMBER, ROLES.LIBRARIAN]} />}>
+          <Route path="/loans" element={<LoansPage />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

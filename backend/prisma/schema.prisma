@@ -60,6 +60,7 @@ enum ReservationStatus {
   WAITING
   OFFERED
   ACCEPTED
+  FULFILLED
   EXPIRED
   CANCELLED
 }
