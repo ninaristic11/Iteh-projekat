@@ -38,7 +38,7 @@ Funkcija je asinhrona i poziva se pomoću await.
 | Funkcija | Namena |
 |---|---|
 | reservationConfirmation(userName, bookTitle) | Potvrda rezervacije |
-| bookAvailable(userName, bookTitle) | Obaveštenje o dostupnosti knjige |
+| bookAvailable(userName, bookTitle, expiresAt) | Obaveštenje o ponudi; `expiresAt` je formatiran krajnji rok |
 | loanReminder(userName, bookTitle, dueDate) | Podsetnik na vraćanje knjige |
 | overdueReminder(userName, bookTitle, dueDate) | Obaveštenje o kašnjenju |
 
@@ -60,11 +60,19 @@ await sendEmail(
   reservationConfirmation('Ana', 'Mali princ')
 );
 ```
+## Automatski okidači
+
+- Potvrda ulaska u red šalje se nakon uspešnog ulaska člana u red čekanja.
+- Obaveštenje o ponudi šalje se članu kom je primerak ponuđen nakon vraćanja, odbijanja ili isteka prethodne ponude. Poruka sadrži krajnji rok od 24 sata.
+- Podsetnik za rok šalje se jednom kada do vraćanja ostane manje od 24 sata.
+- Obaveštenje o kašnjenju šalje se jednom nakon isteka roka.
+- Dnevni posao za podsetnike pokreće se u 09:00 po vremenskoj zoni `Europe/Belgrade`; poslati podsetnici se beleže u istoriji aktivnosti.
+
+Email greška se beleži u serverskom logu i ne poništava uspešno sačuvanu pozajmicu ili rezervaciju.
+
 ## Obrada grešaka
 Funkcija sendEmail prijavljuje grešku ukoliko nedostaju obavezni parametri, konfiguracija nije ispravna ili
-Brevo API odbije zahtev za slanje.
-
-Modul koji poziva email servis treba da obradi potencijalne greške pomoću try/catch bloka.
+Brevo API odbije zahtev. Modul koji poziva email servis treba da obradi potencijalne greške pomoću try/catch bloka.
 
 ## Testiranje
 - Uspešno testirano slanje putem Brevo API-ja.

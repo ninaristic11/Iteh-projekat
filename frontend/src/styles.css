@@ -280,6 +280,7 @@ select { padding-right: 2rem; cursor: pointer; }
   font-size: 0.8125rem; font-weight: 500; line-height: 1.5; white-space: nowrap;
   background: #eef1f5; color: var(--ink-2);
 }
+.badge-success { background: var(--success-tint); color: var(--success); }
 .badge-role-admin { background: var(--binding); color: #fff; }
 .badge-role-moderator { background: var(--binding-tint); color: var(--binding); }
 .badge-role-librarian { background: #f3ede1; color: #6e4a12; }
