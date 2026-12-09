@@ -48,3 +48,56 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
 }
+
+// Modul: katalog i inventar (Osoba 2).
+
+enum CopyStatus {
+  AVAILABLE
+  RESERVED
+  LOANED
+  UNAVAILABLE // oštećen ili otpisan
+}
+
+model Book {
+  id            Int      @id @default(autoincrement())
+  title         String
+  isbn          String?  @unique
+  description   String?
+  publishedYear Int?
+  language      String?
+  coverUrl      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  authors Author[]
+  genres  Genre[]
+  copies  Copy[]
+  // reservations Reservation[]  <- kada Osoba 3 doda bookId u Reservation
+
+  @@index([title])
+}
+
+model Copy {
+  id              Int        @id @default(autoincrement())
+  inventoryNumber String     @unique
+  status          CopyStatus @default(AVAILABLE)
+  bookId          Int
+  book            Book       @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  // loans Loan[]  <- kada Osoba 3 doda copyId u Loan
+
+  @@index([bookId, status])
+}
+
+model Author {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
