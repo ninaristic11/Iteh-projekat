@@ -68,6 +68,12 @@ function rethrowUnique(err, code, message) {
   throw err;
 }
 
+// P2003: brisanje bi prekinulo stranu vezu (pozajmice ili rezervacije koje pokazuju na zapis).
+function rethrowInUse(err, code, message) {
+  if (err.code === 'P2003') throw new AppError(409, code, message);
+  throw err;
+}
+
 export async function listBooks({ page, pageSize, search, authorId, genreId, available, sort }) {
   const where = {
     ...(search && {
@@ -162,7 +168,11 @@ export async function deleteBook(id) {
   if (copies > 0) {
     throw new AppError(409, 'BOOK_HAS_COPIES', 'Knjiga ima primerke. Prvo obrišite ili otpišite primerke.');
   }
-  await prisma.book.delete({ where: { id } });
+  try {
+    await prisma.book.delete({ where: { id } });
+  } catch (err) {
+    rethrowInUse(err, 'BOOK_HAS_RESERVATIONS', 'Knjiga ima rezervacije i ne može se obrisati');
+  }
   return book;
 }
 
@@ -191,7 +201,11 @@ export async function deleteCopy(id) {
   if (!MANUAL_STATUSES.includes(copy.status)) {
     throw new AppError(409, 'COPY_IN_USE', 'Primerak je izdat ili rezervisan i ne može se obrisati');
   }
-  await prisma.copy.delete({ where: { id } });
+  try {
+    await prisma.copy.delete({ where: { id } });
+  } catch (err) {
+    rethrowInUse(err, 'COPY_HAS_HISTORY', 'Primerak ima istoriju pozajmica. Umesto brisanja označite ga kao nedostupan.');
+  }
   return copy;
 }
 
