@@ -13,10 +13,10 @@ import FormInput from '../../components/FormInput.jsx';
 import { Badge } from '../../components/Badge.jsx';
 
 export const COPY_STATUS = {
-  AVAILABLE: { label: 'Dostupan', tone: 'success' },
-  RESERVED: { label: 'Rezervisan', tone: 'warning' },
-  LOANED: { label: 'Izdat', tone: 'info' },
-  UNAVAILABLE: { label: 'Nedostupan', tone: 'danger' },
+  AVAILABLE: { label: 'Dostupan', plural: 'dostupno', tone: 'success' },
+  RESERVED: { label: 'Rezervisan', plural: 'rezervisano', tone: 'warning' },
+  LOANED: { label: 'Izdat', plural: 'izdato', tone: 'info' },
+  UNAVAILABLE: { label: 'Nedostupan', plural: 'nedostupno', tone: 'danger' },
 };
 
 export default function BookDetailsPage() {
@@ -236,9 +236,9 @@ export default function BookDetailsPage() {
       <h2>Primerci</h2>
       <ul className="copy-summary" aria-label="Broj primeraka po statusu">
         <li><strong>{counts.total}</strong> ukupno</li>
-        {Object.entries(COPY_STATUS).map(([status, { label }]) => (
+        {Object.entries(COPY_STATUS).map(([status, { plural }]) => (
           <li key={status}>
-            <strong>{counts[status]}</strong> {label.toLowerCase()}
+            <strong>{counts[status]}</strong> {plural}
           </li>
         ))}
       </ul>
