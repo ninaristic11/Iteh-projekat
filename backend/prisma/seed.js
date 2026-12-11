@@ -13,22 +13,30 @@ const users = [
   { firstName: 'Dejan', lastName: 'Deaktiviran', email: 'deaktiviran@biblioteka.test', role: 'MEMBER', isActive: false },
 ];
 
+// Korice sa Open Library (covers.openlibrary.org), po ID-ju korice.
+const cover = (id) => `https://covers.openlibrary.org/b/id/${id}-L.jpg`;
+
 const books = [
-  { title: 'Na Drini ćuprija', publishedYear: 1945, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman', 'Istorijski'], copies: 3 },
-  { title: 'Prokleta avlija', publishedYear: 1954, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman'], copies: 2 },
-  { title: 'Derviš i smrt', publishedYear: 1966, language: 'srpski', authors: ['Meša Selimović'], genres: ['Roman', 'Filozofski'], copies: 2 },
-  { title: 'Hazarski rečnik', publishedYear: 1984, language: 'srpski', authors: ['Milorad Pavić'], genres: ['Roman', 'Postmodernizam'], copies: 1 },
-  { title: 'Ana Karenjina', publishedYear: 1878, language: 'srpski', authors: ['Lav Tolstoj'], genres: ['Roman', 'Klasik'], copies: 2 },
-  { title: 'Zločin i kazna', publishedYear: 1866, language: 'srpski', authors: ['Fjodor Dostojevski'], genres: ['Roman', 'Klasik', 'Filozofski'], copies: 3 },
-  { title: 'Clean Code', isbn: '9780132350884', publishedYear: 2008, language: 'engleski', authors: ['Robert C. Martin'], genres: ['Programiranje'], copies: 2 },
-  { title: 'The Pragmatic Programmer', isbn: '9780135957059', publishedYear: 2019, language: 'engleski', authors: ['David Thomas', 'Andrew Hunt'], genres: ['Programiranje'], copies: 1 },
+  { title: 'Na Drini ćuprija', coverUrl: cover(914685), publishedYear: 1945, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman', 'Istorijski'], copies: 3 },
+  { title: 'Prokleta avlija', coverUrl: cover(906901), publishedYear: 1954, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman'], copies: 2 },
+  { title: 'Derviš i smrt', coverUrl: cover(10879371), publishedYear: 1966, language: 'srpski', authors: ['Meša Selimović'], genres: ['Roman', 'Filozofski'], copies: 2 },
+  { title: 'Hazarski rečnik', coverUrl: cover(15245351), publishedYear: 1984, language: 'srpski', authors: ['Milorad Pavić'], genres: ['Roman', 'Postmodernizam'], copies: 1 },
+  { title: 'Ana Karenjina', coverUrl: cover(15310611), publishedYear: 1878, language: 'srpski', authors: ['Lav Tolstoj'], genres: ['Roman', 'Klasik'], copies: 2 },
+  { title: 'Zločin i kazna', coverUrl: cover(13116014), publishedYear: 1866, language: 'srpski', authors: ['Fjodor Dostojevski'], genres: ['Roman', 'Klasik', 'Filozofski'], copies: 3 },
+  { title: 'Clean Code', coverUrl: cover(8065615), isbn: '9780132350884', publishedYear: 2008, language: 'engleski', authors: ['Robert C. Martin'], genres: ['Programiranje'], copies: 2 },
+  { title: 'The Pragmatic Programmer', coverUrl: cover(10143650), isbn: '9780135957059', publishedYear: 2019, language: 'engleski', authors: ['David Thomas', 'Andrew Hunt'], genres: ['Programiranje'], copies: 1 },
 ];
 
 async function seedBooks() {
   for (const { authors, genres, copies, ...book } of books) {
     const connect = (names) => names.map((name) => ({ where: { name }, create: { name } }));
+    const existing = await prisma.book.findFirst({ where: { title: book.title } });
+    // knjiga iz ranijeg seed-a dobija koricu ako je još nema
+    if (existing && !existing.coverUrl && book.coverUrl) {
+      await prisma.book.update({ where: { id: existing.id }, data: { coverUrl: book.coverUrl } });
+    }
     const saved =
-      (await prisma.book.findFirst({ where: { title: book.title } })) ??
+      existing ??
       (await prisma.book.create({
         data: { ...book, authors: { connectOrCreate: connect(authors) }, genres: { connectOrCreate: connect(genres) } },
       }));
