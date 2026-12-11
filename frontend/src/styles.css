@@ -413,3 +413,55 @@ select { padding-right: 2rem; cursor: pointer; }
 .book-availability.is-unavailable { color: var(--danger); }
 
 .book-card-footer { border-top: 1px solid var(--rule); padding: 0.75rem 1rem; display: flex; gap: 0.5rem; }
+
+/* Katalog: stranice */
+.badge-warning { background: #fdf3e1; color: #8a4b06; }
+.badge-info { background: var(--binding-tint); color: var(--binding); }
+.badge-danger { background: var(--danger-tint); color: var(--danger); }
+
+.checkbox-field {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 44px; font-size: 0.9375rem; font-weight: 500; cursor: pointer;
+}
+.checkbox-field input { width: 18px; height: 18px; min-height: 0; accent-color: var(--binding); }
+
+.catalog-empty {
+  background: var(--surface); border: 1px dashed var(--rule-strong); border-radius: var(--radius-panel);
+  padding: 3rem 1rem; text-align: center; color: var(--ink-2);
+}
+.book-grid + .pagination { margin-top: 1.25rem; }
+
+.back-link { margin: 0 0 0.75rem; }
+.back-link a { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--binding); font-weight: 500; }
+
+.book-details {
+  display: grid; grid-template-columns: 200px 1fr; gap: 1.5rem;
+  background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-panel);
+  padding: 1.5rem; margin-bottom: 2rem;
+}
+.book-details-cover {
+  aspect-ratio: 2 / 3; background: var(--binding-tint); border-radius: var(--radius-control);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.book-details-cover img { width: 100%; height: 100%; object-fit: cover; }
+.book-description { margin: 1.25rem 0 0; color: var(--ink-2); max-width: 70ch; }
+@media (max-width: 640px) {
+  .book-details { grid-template-columns: 1fr; }
+  .book-details-cover { max-width: 180px; }
+}
+
+.copy-summary { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0; margin: 0 0 1.25rem; color: var(--ink-2); }
+.copy-summary strong { color: var(--ink); font-size: 1.125rem; }
+
+.button-row-end { justify-content: flex-end; gap: 0.5rem; }
+
+.isbn-row { display: flex; align-items: flex-start; gap: 0.75rem; }
+.isbn-row .field { flex: 1; }
+.isbn-row .btn { margin-top: 1.625rem; }
+
+textarea {
+  width: 100%; padding: 0.625rem 0.75rem; resize: vertical;
+  font: inherit; font-size: 1rem; color: inherit;
+  background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius-control);
+}
+textarea:focus-visible { outline: none; border-color: var(--binding); box-shadow: 0 0 0 3px var(--binding-tint); }
