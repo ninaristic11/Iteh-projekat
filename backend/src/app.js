@@ -6,6 +6,9 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
+import catalogRoutes from './modules/catalog/catalog.routes.js';
+import loansRoutes from './modules/loans/loans.routes.js';
+import reservationsRoutes from './modules/loans/reservations.routes.js';
 
 export const app = express();
 
@@ -20,8 +23,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/audit-log', auditRoutes);
 
-// Osoba 2: app.use('/api/books', booksRoutes); app.use('/api/copies', copiesRoutes); ...
-// Osoba 3: app.use('/api/loans', loansRoutes); app.use('/api/reservations', reservationsRoutes);
+// Osoba 2: katalog i inventar (/api/books, /api/copies, /api/authors, /api/genres)
+app.use('/api', catalogRoutes);
+// Osoba 3: pozajmice i rezervacije
+app.use('/api/loans', loansRoutes);
+app.use('/api/reservations', reservationsRoutes);
 // Osoba 4: app.use('/api/recommendations', ...); app.use('/api/analytics', ...);
 
 app.use(notFound);

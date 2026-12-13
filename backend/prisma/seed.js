@@ -13,6 +13,32 @@ const users = [
   { firstName: 'Dejan', lastName: 'Deaktiviran', email: 'deaktiviran@biblioteka.test', role: 'MEMBER', isActive: false },
 ];
 
+const books = [
+  { title: 'Na Drini ćuprija', publishedYear: 1945, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman', 'Istorijski'], copies: 3 },
+  { title: 'Prokleta avlija', publishedYear: 1954, language: 'srpski', authors: ['Ivo Andrić'], genres: ['Roman'], copies: 2 },
+  { title: 'Derviš i smrt', publishedYear: 1966, language: 'srpski', authors: ['Meša Selimović'], genres: ['Roman', 'Filozofski'], copies: 2 },
+  { title: 'Hazarski rečnik', publishedYear: 1984, language: 'srpski', authors: ['Milorad Pavić'], genres: ['Roman', 'Postmodernizam'], copies: 1 },
+  { title: 'Ana Karenjina', publishedYear: 1878, language: 'srpski', authors: ['Lav Tolstoj'], genres: ['Roman', 'Klasik'], copies: 2 },
+  { title: 'Zločin i kazna', publishedYear: 1866, language: 'srpski', authors: ['Fjodor Dostojevski'], genres: ['Roman', 'Klasik', 'Filozofski'], copies: 3 },
+  { title: 'Clean Code', isbn: '9780132350884', publishedYear: 2008, language: 'engleski', authors: ['Robert C. Martin'], genres: ['Programiranje'], copies: 2 },
+  { title: 'The Pragmatic Programmer', isbn: '9780135957059', publishedYear: 2019, language: 'engleski', authors: ['David Thomas', 'Andrew Hunt'], genres: ['Programiranje'], copies: 1 },
+];
+
+async function seedBooks() {
+  for (const { authors, genres, copies, ...book } of books) {
+    const connect = (names) => names.map((name) => ({ where: { name }, create: { name } }));
+    const saved =
+      (await prisma.book.findFirst({ where: { title: book.title } })) ??
+      (await prisma.book.create({
+        data: { ...book, authors: { connectOrCreate: connect(authors) }, genres: { connectOrCreate: connect(genres) } },
+      }));
+    for (let i = 1; i <= copies; i++) {
+      const inventoryNumber = `INV-${String(saved.id).padStart(4, '0')}-${i}`;
+      await prisma.copy.upsert({ where: { inventoryNumber }, update: {}, create: { inventoryNumber, bookId: saved.id } });
+    }
+  }
+}
+
 async function main() {
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
   for (const u of users) {
@@ -22,7 +48,8 @@ async function main() {
       create: { ...u, passwordHash },
     });
   }
-  console.log(`Seed gotov: ${users.length} korisnika, lozinka "${PASSWORD}"`);
+  await seedBooks();
+  console.log(`Seed gotov: ${users.length} korisnika, lozinka "${PASSWORD}"; ${books.length} knjiga`);
 }
 
 main()

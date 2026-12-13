@@ -14,5 +14,10 @@ Svaka osoba dodaje svoje redove.
 | FZ-1.8 Dodela uloge | Korisnici | `PATCH /api/users/:id/role` | Članovi → izbor uloge (samo admin) | [slika](screenshots/07-clanovi-admin.png) |
 | FZ-1.9 Pregled istorije aktivnosti | Korisnici | `GET /api/audit-log` | Istorija aktivnosti (`/audit-log`) | [slika](screenshots/09-istorija-aktivnosti.png) |
 | | Katalog (Osoba 2) | | | |
+| FZ-3.1 | Pozajmice | `GET /api/loans/members`, `POST /api/loans` | Pozajmice bibliotekara: pretraga člana i izdavanje primerka (`/loans`) | [slika](screenshots/10-pozajmice-bibliotekar-i-penal.png) |
+| FZ-3.2 | Pozajmice | `GET /api/loans`, `GET /api/loans/mine` | Evidencija bibliotekara / istorija člana, rok i obračun penala | [slika](screenshots/10-pozajmice-bibliotekar-i-penal.png) |
+| FZ-3.3 | Pozajmice | `POST /api/loans/:id/return` | Evidentiranje vraćanja; primerak se nudi sledećem članu | [slika](screenshots/10-pozajmice-bibliotekar-i-penal.png) |
+| FZ-3.4 | Red čekanja | `POST /api/reservations`, `GET /api/reservations/mine`, `PATCH /api/reservations/:id/decision`, `DELETE /api/reservations/:id` | Član ulazi u red, prihvata/odbija ponudu ili izlazi iz reda | [slika](screenshots/11-red-cekanja-clan.png) |
+| FZ-3.5 | Istek ponude | zakazani posao `node-cron` | Po isteku 24 sata ponuda se prosleđuje sledećem članu u redu | — |
 | | Pozajmice (Osoba 3) | | | |
 | | Notifikacije i analitika (Osoba 4) | | | |

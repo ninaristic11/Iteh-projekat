@@ -12,6 +12,10 @@ import ProfilePage from './features/auth/ProfilePage.jsx';
 import MembersPage from './features/users/MembersPage.jsx';
 import AuditLogPage from './features/audit/AuditLogPage.jsx';
 import AnalyticsPage from './features/analytics/AnalyticsPage.jsx';
+import LoansPage from './features/loans/LoansPage.jsx';
+import CatalogPage from './features/catalog/CatalogPage.jsx';
+import BookDetailsPage from './features/catalog/BookDetailsPage.jsx';
+import BookFormPage from './features/catalog/BookFormPage.jsx';
 
 export default function App() {
   return (
@@ -26,6 +30,8 @@ export default function App() {
       <Route element={<AppShell />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/403" element={<ForbiddenPage />} />
+        <Route path="/catalog" element={<CatalogPage />} />
+        <Route path="/catalog/:id" element={<BookDetailsPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
@@ -36,10 +42,18 @@ export default function App() {
           <Route path="/audit-log" element={<AuditLogPage />} />
         </Route>
 
-        {/* Osoba 2: /catalog, /books/:id ...  Osoba 3: /loans, /reservations ...  Osoba 4: /dashboard ... */}
+        <Route element={<ProtectedRoute roles={[ROLES.LIBRARIAN]} />}>
+          <Route path="/catalog/new" element={<BookFormPage />} />
+          <Route path="/catalog/:id/edit" element={<BookFormPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={[ROLES.MEMBER, ROLES.LIBRARIAN]} />}>
+          <Route path="/loans" element={<LoansPage />} />
+        </Route>
+
         <Route element={<ProtectedRoute roles={[ROLES.LIBRARIAN, ROLES.ADMIN]} />}>
-  <Route path="/dashboard" element={<AnalyticsPage />} />
-</Route>
+          <Route path="/dashboard" element={<AnalyticsPage />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

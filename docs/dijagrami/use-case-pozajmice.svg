@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <g id="actor" fill="none" stroke="#222" stroke-width="1.7">
+      <circle cx="0" cy="-26" r="10"/><line x1="0" y1="-16" x2="0" y2="10"/>
+      <line x1="-16" y1="-6" x2="16" y2="-6"/><line x1="0" y1="10" x2="-13" y2="30"/><line x1="0" y1="10" x2="13" y2="30"/>
+    </g>
+    <style>
+      .uc{fill:#fffbe8;stroke:#222;stroke-width:1.5}.label{font-size:15px;fill:#111;text-anchor:middle}
+      .actorLabel{font-size:15px;font-weight:bold;fill:#111;text-anchor:middle}.line{stroke:#222;stroke-width:1.35}
+      .title{font-size:22px;font-weight:bold;fill:#111}.boundary{fill:none;stroke:#222;stroke-width:1.6}
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#fff"/>
+  <text x="24" y="36" class="title">Use case dijagram: pozajmice i rezervacije</text>
+  <rect x="300" y="65" width="870" height="660" class="boundary"/>
+  <text x="735" y="94" class="actorLabel">Sistem: Biblioteka (modul pozajmica)</text>
+
+  <ellipse cx="525" cy="180" rx="155" ry="38" class="uc"/><text x="525" y="185" class="label">Izdavanje primerka</text>
+  <ellipse cx="525" cy="300" rx="155" ry="38" class="uc"/><text x="525" y="305" class="label">Vraćanje primerka</text>
+  <ellipse cx="525" cy="430" rx="155" ry="38" class="uc"/><text x="525" y="435" class="label">Pregled svojih pozajmica</text>
+  <ellipse cx="900" cy="180" rx="185" ry="38" class="uc"/><text x="900" y="185" class="label">Upis u red čekanja za naslov</text>
+  <ellipse cx="900" cy="310" rx="185" ry="38" class="uc"/><text x="900" y="305" class="label">Prihvatanje ili odbijanje</text><text x="900" y="324" class="label">ponude u roku od 24 sata</text>
+  <ellipse cx="900" cy="455" rx="185" ry="38" class="uc"/><text x="900" y="450" class="label">Pregled svojih rezervacija</text>
+  <ellipse cx="900" cy="600" rx="185" ry="38" class="uc"/><text x="900" y="595" class="label">Obrada istekle ponude i</text><text x="900" y="614" class="label">ponuda sledećem u redu</text>
+
+  <use href="#actor" x="145" y="250"/><text x="145" y="305" class="actorLabel">Bibliotekar</text>
+  <use href="#actor" x="145" y="525"/><text x="145" y="580" class="actorLabel">Član</text>
+  <use href="#actor" x="1125" y="600"/><text x="1125" y="655" class="actorLabel">Zakazani posao</text>
+
+  <line x1="165" y1="240" x2="370" y2="185" class="line"/>
+  <line x1="165" y1="255" x2="370" y2="295" class="line"/>
+  <line x1="165" y1="520" x2="370" y2="435" class="line"/>
+  <line x1="165" y1="515" x2="715" y2="185" class="line"/>
+  <line x1="165" y1="525" x2="715" y2="310" class="line"/>
+  <line x1="165" y1="535" x2="715" y2="455" class="line"/>
+  <line x1="1105" y1="600" x2="1085" y2="600" class="line"/>
+</svg>
