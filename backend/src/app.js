@@ -9,6 +9,7 @@ import auditRoutes from './modules/audit/audit.routes.js';
 import catalogRoutes from './modules/catalog/catalog.routes.js';
 import loansRoutes from './modules/loans/loans.routes.js';
 import reservationsRoutes from './modules/loans/reservations.routes.js';
+import analyticsRoutes from './modules/analytics/analytics.routes.js';
 
 export const app = express();
 
@@ -25,10 +26,14 @@ app.use('/api/audit-log', auditRoutes);
 
 // Osoba 2: katalog i inventar (/api/books, /api/copies, /api/authors, /api/genres)
 app.use('/api', catalogRoutes);
+
 // Osoba 3: pozajmice i rezervacije
 app.use('/api/loans', loansRoutes);
 app.use('/api/reservations', reservationsRoutes);
-// Osoba 4: app.use('/api/recommendations', ...); app.use('/api/analytics', ...);
+
+// Osoba 4: analitika i preporuke
+app.use('/api/analytics', analyticsRoutes);
+// app.use('/api/recommendations', ...);
 
 app.use(notFound);
 app.use(errorHandler);
