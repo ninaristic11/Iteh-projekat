@@ -1,5 +1,7 @@
+
 .analytics-page {
   width: 100%;
+  min-width: 0;
 }
 
 .analytics-demo-notice {
@@ -58,21 +60,44 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius-panel);
   padding: 1.5rem;
-  min-height: 220px;
+  min-width: 0;
+  min-height: 360px;
 }
 
 .analytics-panel h2 {
-  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
 }
 
 .analytics-panel p {
   color: var(--ink-2);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+
+.analytics-chart {
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+}
+
+.analytics-chart .recharts-default-tooltip {
+  border-radius: var(--radius-control);
+}
+
+.analytics-chart .recharts-legend-item-text {
+  font-size: 0.8rem;
 }
 
 @media (max-width: 1200px) {
   .analytics-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-charts-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -80,5 +105,13 @@
   .analytics-stats-grid,
   .analytics-charts-grid {
     grid-template-columns: 1fr;
+  }
+
+  .analytics-panel {
+    padding: 1rem;
+  }
+
+  .analytics-chart {
+    height: 260px;
   }
 }
