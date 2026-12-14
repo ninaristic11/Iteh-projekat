@@ -4,9 +4,27 @@ import { ROLES } from './roles.js';
 // roles: null = vide svi (i gost), [] = samo prijavljeni, [ROLES.X] = samo te uloge.
 export const NAV_ITEMS = [
   { to: '/', label: 'Početna', icon: 'home', roles: null, home: false },
-  { to: '/catalog', label: 'Katalog', icon: 'book', roles: null, description: 'Pretraga naslova i dostupnih primeraka' },
-  { to: '/loans', label: 'Pozajmice', icon: 'book', roles: [ROLES.MEMBER, ROLES.LIBRARIAN], description: 'Pregled pozajmica, izdavanje, vraćanje i red čekanja' },
-  // Osoba 4: { to: '/dashboard', label: 'Dashboard', icon: 'chart', roles: [ROLES.LIBRARIAN, ROLES.ADMIN], description: '...' },
+  {
+    to: '/catalog',
+    label: 'Katalog',
+    icon: 'book',
+    roles: null,
+    description: 'Pretraga naslova i dostupnih primeraka',
+  },
+  {
+    to: '/loans',
+    label: 'Pozajmice',
+    icon: 'book',
+    roles: [ROLES.MEMBER, ROLES.LIBRARIAN],
+    description: 'Pregled pozajmica, izdavanje, vraćanje i red čekanja',
+  },
+  {
+    to: '/dashboard',
+    label: 'Dashboard',
+    icon: 'chart',
+    roles: [ROLES.LIBRARIAN, ROLES.ADMIN],
+    description: 'Pregled statistike i aktivnosti biblioteke',
+  },
   {
     to: '/members',
     label: 'Članovi',

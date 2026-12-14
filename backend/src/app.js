@@ -11,6 +11,7 @@ import catalogRoutes from './modules/catalog/catalog.routes.js';
 import loansRoutes from './modules/loans/loans.routes.js';
 import reservationsRoutes from './modules/loans/reservations.routes.js';
 import recommendationsRoutes from './modules/recommendations/recommendations.routes.js';
+import analyticsRoutes from './modules/analytics/analytics.routes.js';
 
 export const app = express();
 
@@ -32,9 +33,9 @@ app.use('/api', catalogRoutes);
 app.use('/api/loans', loansRoutes);
 app.use('/api/reservations', reservationsRoutes);
 
-// Osoba 4: personalizovane preporuke knjiga
+// Osoba 4: analitika i personalizovane preporuke knjiga
+app.use('/api/analytics', analyticsRoutes);
 app.use('/api/recommendations', recommendationsRoutes);
-// app.use('/api/analytics', ...);
 
 app.use(notFound);
 app.use(errorHandler);
