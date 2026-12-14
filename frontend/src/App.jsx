@@ -11,6 +11,7 @@ import RegisterPage from './features/auth/RegisterPage.jsx';
 import ProfilePage from './features/auth/ProfilePage.jsx';
 import MembersPage from './features/users/MembersPage.jsx';
 import AuditLogPage from './features/audit/AuditLogPage.jsx';
+import AnalyticsPage from './features/analytics/AnalyticsPage.jsx';
 import LoansPage from './features/loans/LoansPage.jsx';
 import CatalogPage from './features/catalog/CatalogPage.jsx';
 import BookDetailsPage from './features/catalog/BookDetailsPage.jsx';
@@ -48,6 +49,10 @@ export default function App() {
 
         <Route element={<ProtectedRoute roles={[ROLES.MEMBER, ROLES.LIBRARIAN]} />}>
           <Route path="/loans" element={<LoansPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute roles={[ROLES.LIBRARIAN, ROLES.ADMIN]} />}>
+          <Route path="/dashboard" element={<AnalyticsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
