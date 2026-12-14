@@ -1,3 +1,4 @@
+
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -9,6 +10,7 @@ import auditRoutes from './modules/audit/audit.routes.js';
 import catalogRoutes from './modules/catalog/catalog.routes.js';
 import loansRoutes from './modules/loans/loans.routes.js';
 import reservationsRoutes from './modules/loans/reservations.routes.js';
+import recommendationsRoutes from './modules/recommendations/recommendations.routes.js';
 
 export const app = express();
 
@@ -23,12 +25,16 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/audit-log', auditRoutes);
 
-// Osoba 2: katalog i inventar (/api/books, /api/copies, /api/authors, /api/genres)
+// Osoba 2: katalog i inventar
 app.use('/api', catalogRoutes);
+
 // Osoba 3: pozajmice i rezervacije
 app.use('/api/loans', loansRoutes);
 app.use('/api/reservations', reservationsRoutes);
-// Osoba 4: app.use('/api/recommendations', ...); app.use('/api/analytics', ...);
+
+// Osoba 4: personalizovane preporuke knjiga
+app.use('/api/recommendations', recommendationsRoutes);
+// app.use('/api/analytics', ...);
 
 app.use(notFound);
 app.use(errorHandler);
