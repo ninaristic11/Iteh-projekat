@@ -140,6 +140,7 @@ export async function getRecommendations(memberId) {
       authors: book.authors,
       genres: book.genres,
       availableCopies,
+      totalCopies: book.copies.length,
       totalLoans,
       score,
       reasons,

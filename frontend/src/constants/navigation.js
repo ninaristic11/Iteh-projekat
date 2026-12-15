@@ -19,6 +19,13 @@ export const NAV_ITEMS = [
     description: 'Pregled pozajmica, izdavanje, vraćanje i red čekanja',
   },
   {
+  to: '/recommendations',
+  label: 'Preporuke za vas',
+  icon: 'book',
+  roles: [ROLES.MEMBER],
+  description: 'Personalizovane preporuke na osnovu istorije pozajmica',
+  },
+  {
     to: '/dashboard',
     label: 'Dashboard',
     icon: 'chart',

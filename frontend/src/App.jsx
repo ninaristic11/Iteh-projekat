@@ -16,6 +16,7 @@ import LoansPage from './features/loans/LoansPage.jsx';
 import CatalogPage from './features/catalog/CatalogPage.jsx';
 import BookDetailsPage from './features/catalog/BookDetailsPage.jsx';
 import BookFormPage from './features/catalog/BookFormPage.jsx';
+import RecommendationsPage from './features/recommendations/RecommendationsPage.jsx';
 
 export default function App() {
   return (
@@ -54,7 +55,9 @@ export default function App() {
         <Route element={<ProtectedRoute roles={[ROLES.LIBRARIAN, ROLES.ADMIN]} />}>
           <Route path="/dashboard" element={<AnalyticsPage />} />
         </Route>
-
+        <Route element={<ProtectedRoute roles={[ROLES.MEMBER]} />}>
+          <Route path="/recommendations" element={<RecommendationsPage />} />
+        </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
