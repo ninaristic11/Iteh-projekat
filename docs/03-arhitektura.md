@@ -90,3 +90,43 @@ flowchart LR
 | Prisma | šema na jednom mestu, migracije u git-u, tipizovani upiti |
 | JWT u kolačiću umesto sesije na serveru | server ne čuva stanje sesije, a kolačić je zaštićen od XSS-a |
 | Modularna struktura | četiri osobe rade paralelno bez konflikata |
+
+
+## Implementacija notifikacija, analitike i preporuka (Osoba 4)
+
+### Notifikacije
+
+Modul `notifications` predstavlja zajednički servis za slanje email obaveštenja. Koristi Brevo API za stvarno slanje poruka i podržava mock režim za lokalno testiranje.
+
+Modul pozajmica i rezervacija poziva email servis prilikom odgovarajućih poslovnih događaja. Zakazani poslovi pomoću biblioteke `node-cron` omogućavaju automatsko slanje podsetnika i obaveštenja o kašnjenju.
+
+### Analitika
+
+Modul `analytics` koristi Prisma ORM za čitanje i agregiranje podataka o korisnicima, knjigama, pozajmicama i rezervacijama.
+
+Backend priprema zbirne podatke, dok ih React frontend prikazuje pomoću reusable komponente `StatCard` i interaktivnih grafikona biblioteke Recharts.
+
+Pristup analitičkom dashboardu imaju administrator i bibliotekar.
+
+### Personalizovane preporuke
+
+Modul `recommendations` koristi content-based pristup, zasnovan na autorima i žanrovima knjiga iz istorije pozajmica prijavljenog člana.
+
+Preporuke se izračunavaju na backendu i prikazuju na frontendu ponovnim korišćenjem komponente `BookCard`.
+
+Za članove bez istorije pozajmica koriste se popularnost knjiga i datum dodavanja u katalog.
+
+Moduli analitike i preporuka koriste postojeće modele baze podataka, bez potrebe za dodatnim tabelama i migracijama.
+
+### Dodatne tehnološke odluke
+
+| Odluka | Razlog |
+|---|---|
+| Brevo API | jednostavna integracija email servisa preko HTTP zahteva i slanje HTML poruka |
+| Mock režim email servisa | lokalno testiranje bez stvarnog slanja poruka i potrošnje email kvote |
+| HTML email šabloni | dosledan izgled poruka i ponovno korišćenje zajedničke strukture |
+| node-cron | automatsko izvršavanje zakazanih poslova bez ručne intervencije korisnika |
+| Recharts | integracija sa React komponentama, interaktivni grafikoni i responzivan prikaz |
+| Content-based algoritam | personalizacija na osnovu postojeće istorije pozajmica, bez potrebe za treniranjem modela mašinskog učenja |
+| Reusable StatCard komponenta | dosledan prikaz ključnih pokazatelja i mogućnost ponovnog korišćenja |
+| Ponovno korišćenje BookCard komponente | jedinstven prikaz knjiga u katalogu i preporukama, bez dupliranja koda |

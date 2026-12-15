@@ -20,4 +20,15 @@ Svaka osoba dodaje svoje redove.
 | FZ-3.4 | Red čekanja | `POST /api/reservations`, `GET /api/reservations/mine`, `PATCH /api/reservations/:id/decision`, `DELETE /api/reservations/:id` | Član ulazi u red, prihvata/odbija ponudu ili izlazi iz reda | [slika](screenshots/11-red-cekanja-clan.png) |
 | FZ-3.5 | Istek ponude | zakazani posao `node-cron` | Po isteku 24 sata ponuda se prosleđuje sledećem članu u redu | — |
 | | Pozajmice (Osoba 3) | | | |
-| | Notifikacije i analitika (Osoba 4) | | | |
+
+| FZ-4.1 Slanje potvrde ulaska u red čekanja | Notifikacije | `POST /api/reservations` | Email potvrda ulaska u red čekanja | [slika](screenshots/15-email-potvrda-reda-cekanja.png) |
+| FZ-4.2 Obaveštavanje o dostupnosti knjige | Notifikacije | `POST /api/loans/:id/return`, zakazani posao `node-cron` | Email obaveštenje o dostupnosti primerka i roku za prihvatanje ponude | [slika](screenshots/16-email-dostupnost-knjige.png) |
+| FZ-4.3 Slanje podsetnika za vraćanje knjige | Notifikacije | zakazani posao `node-cron` | Email podsetnik o približavanju roka za vraćanje | [slika](screenshots/17-email-podsetnik.png) |
+| FZ-4.4 Obaveštavanje o kašnjenju | Notifikacije | zakazani posao `node-cron` | Email obaveštenje o prekoračenju roka za vraćanje | [slika](screenshots/18-email-kasnjenje.png) |
+| FZ-4.5 Pregled ključnih pokazatelja biblioteke | Analitika | `GET /api/analytics` | Dashboard (`/dashboard`) — StatCard komponente | [slika](screenshots/12-analiticki-dashboard.png) |
+| FZ-4.6 Pregled mesečne aktivnosti pozajmica i rezervacija | Analitika | `GET /api/analytics` | Dashboard — grafikon aktivnosti u poslednjih šest meseci | [slika](screenshots/12-analiticki-dashboard.png) |
+| FZ-4.7 Pregled najpopularnijih žanrova | Analitika | `GET /api/analytics` | Dashboard — kružni grafikon žanrova | [slika](screenshots/12-analiticki-dashboard.png) |
+| FZ-4.8 Pregled najpopularnijih knjiga | Analitika | `GET /api/analytics` | Dashboard — grafikon najpozajmljivanijih knjiga | [slika](screenshots/12-analiticki-dashboard.png) |
+| FZ-4.9 Pregled najaktivnijih članova | Analitika | `GET /api/analytics` | Dashboard — grafikon članova prema broju pozajmica | [slika](screenshots/12-analiticki-dashboard.png) |
+| FZ-4.10 Personalizovane preporuke knjiga | Preporuke | `GET /api/recommendations` | Preporuke za vas (`/recommendations`) — preporuke na osnovu istorije pozajmica | [slika](screenshots/13-personalizovane-preporuke.png) |
+| FZ-4.11 Preporuke članovima bez istorije pozajmica | Preporuke | `GET /api/recommendations` | Preporuke za vas (`/recommendations`) — popularni i noviji naslovi | [slika](screenshots/14-preporuke-novi-clan.png) |
