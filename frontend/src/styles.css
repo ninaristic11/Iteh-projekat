@@ -394,12 +394,14 @@ select { padding-right: 2rem; cursor: pointer; }
 .book-card-link:hover .book-title { color: var(--binding); text-decoration: underline; }
 .book-card-link:focus-visible { outline: 3px solid var(--binding); outline-offset: -3px; }
 
+/* sve korice istog oblika (2:3); slika se iseca da popuni okvir, pa kartice ne zavise od velicine slike */
 .book-cover {
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
   background: var(--binding-tint);
   display: flex; align-items: center; justify-content: center;
 }
-.book-cover img { width: 100%; height: 100%; object-fit: contain; }
+.book-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .book-cover-placeholder { color: var(--binding); opacity: 0.6; }
 
 .book-info { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.875rem 1rem 1rem; flex: 1; }
