@@ -26,7 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/audit-log', auditRoutes);
 
-// Osoba 2: katalog i inventar
+// Katalog i inventar
 app.use('/api', catalogRoutes);
 
 // Osoba 3: pozajmice i rezervacije

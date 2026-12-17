@@ -46,6 +46,39 @@ Sve prijave, odjave, neuspešne prijave, promene statusa i uloga, sa filterom po
 ![Istorija aktivnosti](screenshots/09-istorija-aktivnosti.png)
 
 
+## Katalog i inventar
+
+### Katalog
+Svi korisnici, i gosti, vide sve naslove sa koricom, autorima, godinom i žanrovima. Na dnu svake kartice piše koliko je primeraka slobodno, zeleno ako ima slobodnih i crveno ako su svi zauzeti. Kartica je reusable komponenta `BookCard`, koju koriste i preporuke.
+
+![Katalog](screenshots/19-katalog.png)
+
+### Pretraga i filteri
+Pretraga radi po naslovu, autoru i ISBN-u i ne čeka dugme, nego se pokreće kratko posle kucanja. Može se suziti na autora, žanr ili samo naslove koji imaju slobodan primerak, i poredati po naslovu ili od najnovijih.
+
+![Pretraga i filteri](screenshots/20-katalog-pretraga-filteri.png)
+
+### Detalji knjige (bibliotekar)
+Prikazuju podatke o izdanju, opis, broj primeraka po statusu i tabelu primeraka sa inventarskim brojevima. Bibliotekar ovde dodaje primerak, otpisuje ga ili briše, i menja ili briše knjigu. Ostali korisnici vide isti ekran bez dugmadi za izmenu.
+
+![Detalji knjige](screenshots/21-detalji-knjige-bibliotekar.png)
+
+### Nova knjiga sa podacima sa Open Library
+Bibliotekar unese ISBN i izabere „Preuzmi podatke“. Naslov, autori, godina, žanrovi i korica se popune sa Open Library, a bibliotekar ih proveri pre čuvanja. Ako servis ne nađe knjigu, podaci se unose ručno.
+
+![Nova knjiga preko ISBN-a](screenshots/22-nova-knjiga-isbn.png)
+
+### Otpis primerka
+Oštećen ili izgubljen primerak se označava kao nedostupan. Više se ne računa u slobodne i ne može se izdati, a kada se popravi vraća se u ponudu. Izdati i rezervisani primerci nemaju ovo dugme, jer njihov status vodi modul pozajmica.
+
+![Otpis primerka](screenshots/23-otpis-primerka.png)
+
+### Izmene kataloga u istoriji aktivnosti
+Svako dodavanje, izmena i brisanje knjige ili primerka vidi se u istoriji aktivnosti, sa imenom bibliotekara koji je to uradio.
+
+![Istorija aktivnosti za katalog](screenshots/24-istorija-aktivnosti-katalog.png)
+
+
 ## Notifikacije, analitika i preporuke (Osoba 4)
 
 ### Analitički dashboard
