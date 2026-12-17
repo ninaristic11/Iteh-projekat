@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1011" viewBox="0 0 1200 1011" font-family="Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><g id="actor" fill="none" stroke="#222" stroke-width="1.7">
+<circle cx="0" cy="-26" r="10"/><line x1="0" y1="-16" x2="0" y2="10"/>
+<line x1="-16" y1="-6" x2="16" y2="-6"/><line x1="0" y1="10" x2="-13" y2="30"/><line x1="0" y1="10" x2="13" y2="30"/></g>
+<marker id="arr" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L11,5 L0,10" fill="none" stroke="#222" stroke-width="1.4"/></marker>
+<marker id="arrF" markerWidth="12" markerHeight="10" refX="11" refY="5" orient="auto"><path d="M0,0 L11,5 L0,10 Z" fill="#222"/></marker>
+<marker id="tri" markerWidth="16" markerHeight="14" refX="15" refY="7" orient="auto"><path d="M0,0 L15,7 L0,14 Z" fill="#fff" stroke="#222" stroke-width="1.4"/></marker><style>
+.uc{fill:#fffbe8;stroke:#222;stroke-width:1.5}.label{font-size:15px;fill:#111;text-anchor:middle}
+.actorLabel{font-size:15px;font-weight:bold;fill:#111;text-anchor:middle}.small{font-size:13px;fill:#444;text-anchor:middle}
+.line{stroke:#222;stroke-width:1.35;fill:none}.dash{stroke:#222;stroke-width:1.35;fill:none;stroke-dasharray:7 5}
+.title{font-size:22px;font-weight:bold;fill:#111}.boundary{fill:none;stroke:#222;stroke-width:1.6}
+.box{fill:#fffbe8;stroke:#222;stroke-width:1.5}.boxGray{fill:#f1f1f1;stroke:#777;stroke-width:1.3}
+.head{font-size:16px;font-weight:bold;fill:#111;text-anchor:middle}.attr{font-size:13.5px;fill:#111}
+.mult{font-size:14px;fill:#111}.msg{font-size:13.5px;fill:#111}.frame{fill:none;stroke:#555;stroke-width:1.2}
+</style></defs>
+<rect width="1200" height="1011" fill="#fff"/>
+<text x="24" y="36" class="title">Dijagram sekvence: dodavanje knjige preko ISBN-a</text>
+<use href="#actor" x="90" y="100"/>
+<text x="90" y="158" class="actorLabel">Bibliotekar</text>
+<line x1="90" y1="165" x2="90" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="200" y="70" width="160" height="50" class="box"/>
+<text x="280" y="91" class="head" style="font-size:14px">React</text>
+<text x="280" y="109" class="head" style="font-size:14px">(BookFormPage)</text>
+<line x1="280" y1="120" x2="280" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="400" y="70" width="160" height="50" class="box"/>
+<text x="480" y="100" class="head" style="font-size:14px">Catalog API</text>
+<line x1="480" y1="120" x2="480" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="620" y="70" width="160" height="50" class="box"/>
+<text x="700" y="100" class="head" style="font-size:14px">Open Library</text>
+<line x1="700" y1="120" x2="700" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="820" y="70" width="160" height="50" class="box"/>
+<text x="900" y="91" class="head" style="font-size:14px">PostgreSQL</text>
+<text x="900" y="109" class="head" style="font-size:14px">(Prisma)</text>
+<line x1="900" y1="120" x2="900" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="1020" y="70" width="160" height="50" class="box"/>
+<text x="1100" y="91" class="head" style="font-size:14px">Istorija</text>
+<text x="1100" y="109" class="head" style="font-size:14px">aktivnosti</text>
+<line x1="1100" y1="120" x2="1100" y2="991" class="dash" stroke="#888" style="stroke:#999"/>
+<rect x="274" y="215" width="12" height="342" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="474" y="249" width="12" height="274" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="694" y="327" width="12" height="64" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="274" y="615" width="12" height="352" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="474" y="649" width="12" height="298" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="894" y="683" width="12" height="230" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<rect x="1094" y="781" width="12" height="20" fill="#fff" stroke="#222" stroke-width="1.2"/>
+<line x1="90" y1="215" x2="276" y2="215" class="line" marker-end="url(#arrF)"/>
+<text x="185.0" y="208" class="msg" text-anchor="middle">unese ISBN, „Preuzmi podatke“</text>
+<line x1="280" y1="249" x2="476" y2="249" class="line" marker-end="url(#arrF)"/>
+<text x="380.0" y="242" class="msg" text-anchor="middle">GET /api/books/isbn/:isbn</text>
+<polyline points="480,283 520,283 520,301 484,301" class="line" marker-end="url(#arrF)"/>
+<text x="528" y="295" class="msg">requireRole(LIBRARIAN), provera ISBN-a</text>
+<line x1="480" y1="327" x2="696" y2="327" class="line" marker-end="url(#arrF)"/>
+<text x="590.0" y="320" class="msg" text-anchor="middle">GET /api/books?bibkeys=ISBN:…&amp;jscmd=data</text>
+<line x1="700" y1="391" x2="484" y2="391" class="dash" marker-end="url(#arr)"/>
+<text x="590.0" y="384" class="msg" text-anchor="middle">naslov, autori, godina, teme, korica</text>
+<line x1="480" y1="425" x2="284" y2="425" class="dash" marker-end="url(#arr)"/>
+<text x="380.0" y="418" class="msg" text-anchor="middle">200 { title, authors, genres, … }</text>
+<line x1="280" y1="459" x2="94" y2="459" class="dash" marker-end="url(#arr)"/>
+<text x="185.0" y="452" class="msg" text-anchor="middle">popunjena prazna polja forme</text>
+<line x1="480" y1="523" x2="284" y2="523" class="dash" marker-end="url(#arr)"/>
+<text x="380.0" y="516" class="msg" text-anchor="middle">404 ISBN_NOT_FOUND / 502 OPEN_LIBRARY_UNAVAILABLE</text>
+<line x1="280" y1="557" x2="94" y2="557" class="dash" marker-end="url(#arr)"/>
+<text x="185.0" y="550" class="msg" text-anchor="middle">poruka, unos ručno</text>
+<rect x="30" y="347" width="1150" height="234" class="frame"/>
+<path d="M30,347 h46 v14 l-8,8 h-38 z" fill="#f4f4f4" stroke="#555"/><text x="38" y="363" class="msg" style="font-weight:bold">alt</text>
+<text x="90" y="363" class="msg" style="font-style:italic">[knjiga pronađena]</text>
+<line x1="30" y1="479" x2="1180" y2="479" class="dash" style="stroke:#777"/>
+<text x="40" y="495" class="msg" style="font-style:italic">[nije pronađena ili servis ne odgovara]</text>
+<line x1="90" y1="615" x2="276" y2="615" class="line" marker-end="url(#arrF)"/>
+<text x="185.0" y="608" class="msg" text-anchor="middle">proveri podatke, „Dodaj knjigu“</text>
+<line x1="280" y1="649" x2="476" y2="649" class="line" marker-end="url(#arrF)"/>
+<text x="380.0" y="642" class="msg" text-anchor="middle">POST /api/books { title, isbn, authors[], genres[] }</text>
+<line x1="480" y1="683" x2="896" y2="683" class="line" marker-end="url(#arrF)"/>
+<text x="690.0" y="676" class="msg" text-anchor="middle">create Book + connectOrCreate Author, Genre</text>
+<line x1="900" y1="747" x2="484" y2="747" class="dash" marker-end="url(#arr)"/>
+<text x="690.0" y="740" class="msg" text-anchor="middle">nova knjiga</text>
+<line x1="480" y1="781" x2="1096" y2="781" class="line" marker-end="url(#arrF)"/>
+<text x="790.0" y="774" class="msg" text-anchor="middle">logActivity(BOOK_CREATED)</text>
+<line x1="480" y1="815" x2="284" y2="815" class="dash" marker-end="url(#arr)"/>
+<text x="380.0" y="808" class="msg" text-anchor="middle">201 knjiga</text>
+<line x1="280" y1="849" x2="94" y2="849" class="dash" marker-end="url(#arr)"/>
+<text x="185.0" y="842" class="msg" text-anchor="middle">otvoreni detalji knjige</text>
+<line x1="900" y1="913" x2="484" y2="913" class="dash" marker-end="url(#arr)"/>
+<text x="690.0" y="906" class="msg" text-anchor="middle">P2002: ISBN već postoji</text>
+<line x1="480" y1="947" x2="284" y2="947" class="dash" marker-end="url(#arr)"/>
+<text x="380.0" y="940" class="msg" text-anchor="middle">409 ISBN_TAKEN</text>
+<rect x="30" y="703" width="1150" height="268" class="frame"/>
+<path d="M30,703 h46 v14 l-8,8 h-38 z" fill="#f4f4f4" stroke="#555"/><text x="38" y="719" class="msg" style="font-weight:bold">alt</text>
+<text x="90" y="719" class="msg" style="font-style:italic">[sačuvano]</text>
+<line x1="30" y1="869" x2="1180" y2="869" class="dash" style="stroke:#777"/>
+<text x="40" y="885" class="msg" style="font-style:italic">[ISBN već postoji]</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyNjEyMmRjOS1mNmE5LTQ4ODAtYjkwZC00YmZmYjI4NDA1ZjcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOCpLqq8NQHVOUlGtACqCcEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplMjE0MTg5YS04MGUwLTQ2ZTUtODAzZi1iOGYwZDc5OWJhOTdscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo0dE/kL8O3pvD7BT957C7MwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4OcGhH7gErQHb34cuksRu6MffZ7TEnt0oy3+nOWNzKukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMuFvznqHZt/FBJykGUV9iMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKzLasZZQP1D8IY9zO22EdI2vCfECSo8wLYHBUuDdvcYZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR+aZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjI2MTIyZGM5LWY2YTktNDg4MC1iOTBkLTRiZmZiMjg0MDVmNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQ5ZTE4N2IxLTdhYmYtNDRlYi05ZGRiLWJhYjY3MjQ2MmVlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDg5waEfuAStAdvfhy6SxG7ox99ntMSe3SjLf6c5Y3Mq6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggpBDYhP1rs8q8aX/nnsyHGVaeJrG82YeRZTl8bjxD1nKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggyp3ozK+9myUBDeSc+/d7rV6i7GYvGQWZ+8kK5a1Us+t0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQCwAjUed8LqJDmZYxPeA7bZjGhrMQSzcpXPnZOUwfqTPt5q++dKPxUNjlVmFu18FI+nAXXXVObIzkB0NKOEDLyE=</c2pa:manifest></metadata></svg>

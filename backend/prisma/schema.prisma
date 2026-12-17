@@ -97,7 +97,7 @@ model Reservation {
   @@index([memberId, status])
 }
 
-// Modul: katalog i inventar (Osoba 2).
+// Modul: katalog i inventar.
 
 enum CopyStatus {
   AVAILABLE
