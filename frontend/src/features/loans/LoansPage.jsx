@@ -78,6 +78,8 @@ export default function LoansPage() {
   const [copies, setCopies] = useState([]);
   const [memberSearch, setMemberSearch] = useState('');
   const [memberId, setMemberId] = useState('');
+  const [memberSearchLoading, setMemberSearchLoading] = useState(false);
+  const [memberSearchMessage, setMemberSearchMessage] = useState('');
   const [bookId, setBookId] = useState('');
   const [copyId, setCopyId] = useState('');
   const [dueDate, setDueDate] = useState(() => {
@@ -125,15 +127,42 @@ export default function LoansPage() {
     label: `${book.title}${book.availableCopies ? ` — dostupno: ${book.availableCopies}` : ' — trenutno nema slobodnih primeraka'}`,
   })), [books]);
 
-  async function searchMembers(event) {
-    event.preventDefault();
-    setError('');
-    try {
-      const result = await api.get('/loans/members', { search: memberSearch.trim() });
-      setMembers(result);
-      setMemberId('');
-      if (!result.length) setError('Nije pronađen aktivan član sa tim imenom ili emailom.');
-    } catch (err) { setError(err.message); }
+  useEffect(() => {
+    const query = memberSearch.trim();
+    if (!isLibrarian || memberId || query.length < 2) {
+      setMembers([]);
+      setMemberSearchLoading(false);
+      setMemberSearchMessage('');
+      return undefined;
+    }
+
+    let current = true;
+    setMemberSearchLoading(true);
+    setMemberSearchMessage('');
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await api.get('/loans/members', { search: query });
+        if (!current) return;
+        setMembers(result);
+        setMemberSearchMessage(result.length ? '' : 'Nije pronađen aktivan član.');
+      } catch (err) {
+        if (current) setMemberSearchMessage(err.message);
+      } finally {
+        if (current) setMemberSearchLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [isLibrarian, memberId, memberSearch]);
+
+  function selectMember(member) {
+    setMemberId(String(member.id));
+    setMemberSearch(`${member.firstName} ${member.lastName} — ${member.email}`);
+    setMembers([]);
+    setMemberSearchMessage('');
   }
 
   async function chooseBook(value) {
@@ -239,9 +268,32 @@ export default function LoansPage() {
           <h2>Izdaj knjigu članu</h2>
           <form className="stack" onSubmit={issueLoan}>
             <div className="toolbar">
-              <FormInput label="Pronađi člana po imenu ili emailu" type="search" minLength={2} value={memberSearch} onChange={(e) => setMemberSearch(e.target.value)} placeholder="npr. clan@biblioteka.test" />
-              <Button type="button" variant="secondary" disabled={memberSearch.trim().length < 2} onClick={searchMembers}>Pretraži</Button>
-              {members.length > 0 && <FormSelect label="Član" value={memberId} onChange={(e) => setMemberId(e.target.value)} options={[{ value: '', label: 'Izaberite člana' }, ...members.map((m) => ({ value: String(m.id), label: `${m.firstName} ${m.lastName} — ${m.email}` }))]} />}
+              <div className="member-search">
+                <FormInput
+                  label="Pronađi člana po emailu"
+                  type="search"
+                  minLength={2}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-expanded={!memberId && memberSearch.trim().length >= 2}
+                  aria-controls="member-search-options"
+                  value={memberSearch}
+                  onChange={(e) => { setMemberSearch(e.target.value); setMemberId(''); }}
+                  placeholder="npr. clan@biblioteka.test"
+                  className="member-search-input"
+                />
+                {!memberId && memberSearch.trim().length >= 2 && (
+                  <div className="member-search-dropdown" id="member-search-options" role="listbox" aria-label="Pronađeni članovi">
+                    {memberSearchLoading ? <div className="member-search-empty">Pretražujem članove…</div> : members.length ? members.map((member) => (
+                      <button className="member-search-option" type="button" role="option" aria-selected="false" key={member.id} onClick={() => selectMember(member)}>
+                        <span className="cell-primary">{member.firstName} {member.lastName}</span>
+                        <span className="cell-secondary">{member.email}</span>
+                      </button>
+                    )) : memberSearchMessage ? <div className="member-search-empty">{memberSearchMessage}</div> : null}
+                  </div>
+                )}
+                {memberId && <p className="member-search-selected" role="status">Izabran član: {memberSearch}</p>}
+              </div>
             </div>
             <div className="toolbar">
               <FormSelect label="Naslov" value={bookId} onChange={(e) => chooseBook(e.target.value)} options={[{ value: '', label: 'Izaberite naslov' }, ...bookOptions]} />
