@@ -1,4 +1,4 @@
-# Pravila rada (za sve četiri osobe)
+# Pravila rada 
 
 ## Git
 
