@@ -209,12 +209,13 @@ export async function deleteCopy(id) {
   return copy;
 }
 
+// U filterima se prikazuju samo autori i žanrovi koji imaju bar jednu knjigu.
 export function listAuthors() {
-  return prisma.author.findMany({ orderBy: { name: 'asc' } });
+  return prisma.author.findMany({ where: { books: { some: {} } }, orderBy: { name: 'asc' } });
 }
 
 export function listGenres() {
-  return prisma.genre.findMany({ orderBy: { name: 'asc' } });
+  return prisma.genre.findMany({ where: { books: { some: {} } }, orderBy: { name: 'asc' } });
 }
 
 // Open Library: po ISBN-u vraća podatke za popunjavanje forme. Ništa se ne upisuje u bazu.

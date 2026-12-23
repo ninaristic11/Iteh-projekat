@@ -33,17 +33,22 @@ function toForm(book) {
   };
 }
 
-// Prazna polja se ne šalju, jer ih backend tretira kao neispravne vrednosti.
-function toPayload(form) {
+// Kod nove knjige prazna polja se ne šalju. Kod izmene prazno polje šalje null,
+// da bi se obrisala stara vrednost (npr. kad bibliotekar obriše opis).
+function toPayload(form, isEdit) {
   const payload = {
     title: form.title.trim(),
     authors: splitNames(form.authors),
     genres: splitNames(form.genres),
   };
   for (const key of ['isbn', 'language', 'coverUrl', 'description']) {
-    if (form[key].trim()) payload[key] = form[key].trim();
+    const value = form[key].trim();
+    if (value) payload[key] = value;
+    else if (isEdit) payload[key] = null;
   }
-  if (form.publishedYear.trim()) payload.publishedYear = Number(form.publishedYear);
+  const year = form.publishedYear.trim();
+  if (year) payload.publishedYear = Number(year);
+  else if (isEdit) payload.publishedYear = null;
   return payload;
 }
 
@@ -109,7 +114,7 @@ export default function BookFormPage() {
     }
     setSaving(true);
     try {
-      const payload = toPayload(form);
+      const payload = toPayload(form, isEdit);
       const book = isEdit ? await api.patch(`/books/${id}`, payload) : await api.post('/books', payload);
       navigate(`/catalog/${book.id}`);
     } catch (err) {
