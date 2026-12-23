@@ -31,24 +31,45 @@ const listQuery = z.object({
   sort: z.enum(['title', 'newest']).default('title'),
 });
 
-const names = z.array(z.string().trim().min(1)).max(10);
+const names = z.array(z.string().trim().min(1)).max(10, 'Najviše 10 imena');
+
+const titleSchema = z.string().trim().min(1, 'Naslov je obavezan');
+const descriptionSchema = z.string().trim().max(2000, 'Opis može imati najviše 2000 znakova');
+const yearSchema = z
+  .number({ error: 'Godina izdanja mora biti broj' })
+  .int('Godina izdanja mora biti ceo broj')
+  .min(1000, 'Godina izdanja nije ispravna')
+  .max(new Date().getFullYear(), 'Godina izdanja ne može biti u budućnosti');
+const languageSchema = z.string().trim().max(50, 'Jezik može imati najviše 50 znakova');
+const coverSchema = z.url({ error: 'Link do korice nije ispravan' });
 
 const bookBody = z.object({
-  title: z.string().trim().min(1, 'Naslov je obavezan'),
+  title: titleSchema,
   isbn: isbnSchema.optional(),
-  description: z.string().trim().max(2000).optional(),
-  publishedYear: z.number().int().min(1000).max(new Date().getFullYear()).optional(),
-  language: z.string().trim().max(50).optional(),
-  coverUrl: z.url().optional(),
+  description: descriptionSchema.optional(),
+  publishedYear: yearSchema.optional(),
+  language: languageSchema.optional(),
+  coverUrl: coverSchema.optional(),
   authors: names.default([]),
   genres: names.default([]),
 });
 
-// Kod izmene su sva polja opciona i nema podrazumevanih vrednosti
-const bookUpdateBody = bookBody.extend({ authors: names.optional(), genres: names.optional() }).partial();
+// Kod izmene su sva polja opciona, a null briše vrednost (npr. obrisan opis)
+const bookUpdateBody = z.object({
+  title: titleSchema.optional(),
+  isbn: isbnSchema.nullable().optional(),
+  description: descriptionSchema.nullable().optional(),
+  publishedYear: yearSchema.nullable().optional(),
+  language: languageSchema.nullable().optional(),
+  coverUrl: coverSchema.nullable().optional(),
+  authors: names.optional(),
+  genres: names.optional(),
+});
 
 const copyBody = z.object({ inventoryNumber: z.string().trim().min(1, 'Inventarski broj je obavezan') });
-const statusBody = z.object({ status: z.enum(['AVAILABLE', 'UNAVAILABLE']) });
+const statusBody = z.object({
+  status: z.enum(['AVAILABLE', 'UNAVAILABLE'], { error: 'Ručno se može postaviti samo status dostupan ili nedostupan' }),
+});
 
 // --- Knjige ---
 
