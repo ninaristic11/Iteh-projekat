@@ -74,15 +74,41 @@ function rethrowInUse(err, code, message) {
   throw err;
 }
 
+// Pretraga ne razlikuje velika i mala slova ni kvačice: "andric" nalazi "Andrić",
+// a "djordjevic" i "dordevic" nalaze "Đorđević". Isto pravilo se primenjuje na tekst
+// koji korisnik kuca (u JavaScriptu) i na podatke u bazi (u SQL-u).
+function normalizeSearch(text) {
+  return text
+    .toLowerCase()
+    .replace(/[čć]/g, 'c')
+    .replace(/ž/g, 'z')
+    .replace(/š/g, 's')
+    .replace(/đ/g, 'd')
+    .replace(/dj/g, 'd');
+}
+
+// Vraća id-jeve knjiga čiji naslov, ISBN ili ime autora sadrži traženi tekst.
+// Prisma ne ume da ukloni kvačice u upitu, pa se koristi SQL sa ugrađenim
+// funkcijama translate (zamena slova) i replace (dj -> d).
+async function findBookIdsBySearch(search) {
+  const escaped = normalizeSearch(search).replace(/[\\%_]/g, (c) => '\\' + c);
+  const pattern = `%${escaped}%`;
+  const isbnPattern = `%${escaped.replace(/-/g, '')}%`;
+  const rows = await prisma.$queryRaw`
+    SELECT b.id FROM "Book" b
+    WHERE replace(translate(lower(b.title), 'čćžšđČĆŽŠĐ', 'cczsdcczsd'), 'dj', 'd') LIKE ${pattern}
+       OR coalesce(b.isbn, '') LIKE ${isbnPattern}
+       OR EXISTS (
+         SELECT 1 FROM "_AuthorToBook" ab JOIN "Author" a ON a.id = ab."A"
+         WHERE ab."B" = b.id
+           AND replace(translate(lower(a.name), 'čćžšđČĆŽŠĐ', 'cczsdcczsd'), 'dj', 'd') LIKE ${pattern}
+       )`;
+  return rows.map((row) => row.id);
+}
+
 export async function listBooks({ page, pageSize, search, authorId, genreId, available, sort }) {
   const where = {
-    ...(search && {
-      OR: [
-        { title: { contains: search, mode: 'insensitive' } },
-        { isbn: { contains: search } },
-        { authors: { some: { name: { contains: search, mode: 'insensitive' } } } },
-      ],
-    }),
+    ...(search && { id: { in: await findBookIdsBySearch(search) } }),
     ...(authorId && { authors: { some: { id: authorId } } }),
     ...(genreId && { genres: { some: { id: genreId } } }),
     ...(available && { copies: { some: { status: 'AVAILABLE' } } }),
