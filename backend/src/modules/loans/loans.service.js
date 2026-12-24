@@ -403,7 +403,46 @@ export async function processExpiredOffers() {
     }
   }
 
+  await offerAvailableCopiesToWaitlist();
   return expired.length;
+}
+
+// Slobodan primerak naslova za koji neko čeka nudi se prvom u redu.
+// Pokriva slučaj kada primerak postane slobodan bez vraćanja pozajmice:
+// bibliotekar doda novi primerak ili vrati otpisan primerak u ponudu.
+// Poziva se iz kataloga odmah posle te izmene, a cron je proverava svakog minuta.
+export async function offerAvailableCopiesToWaitlist(bookId) {
+  const now = new Date();
+  const copies = await prisma.copy.findMany({
+    where: {
+      status: 'AVAILABLE',
+      ...(bookId && { bookId }),
+      book: { reservations: { some: { status: 'WAITING' } } },
+    },
+    select: { id: true, bookId: true },
+    orderBy: { id: 'asc' },
+  });
+
+  for (const copy of copies) {
+    const offer = await prisma.$transaction(async (tx) => {
+      // Primerak se prvo zaključa kao RESERVED, da ga niko drugi ne uzme u međuvremenu
+      const locked = await tx.copy.updateMany({
+        where: { id: copy.id, status: 'AVAILABLE' },
+        data: { status: 'RESERVED' },
+      });
+      if (locked.count !== 1) return null;
+      // promoteNextWaiting nudi primerak prvom u redu, a ako reda nema vraća ga u AVAILABLE
+      return promoteNextWaiting(tx, copy.bookId, copy.id, now);
+    });
+
+    if (offer) {
+      await logActivity(null, 'RESERVATION_OFFERED', 'Reservation', offer.id, {
+        bookId: copy.bookId,
+        copyId: copy.id,
+      });
+      await notifyBookAvailable(offer);
+    }
+  }
 }
 
 export async function processLoanEmailReminders() {

@@ -6,6 +6,7 @@ import { ROLES } from '../../constants/roles.js';
 import { logActivity } from '../audit/audit.service.js';
 import * as catalog from './catalog.service.js';
 import { CATALOG_ACTIONS } from './catalog.service.js';
+import { offerAvailableCopiesToWaitlist } from '../loans/loans.service.js';
 
 // Montira se na /api, pa su putanje /books, /copies, /authors i /genres.
 const router = Router();
@@ -120,6 +121,8 @@ router.post('/books/:id/copies', ...librarianOnly, validate({ params: idParams, 
     bookId: copy.bookId,
     inventoryNumber: copy.inventoryNumber,
   });
+  // Ako neko čeka ovaj naslov, novi primerak mu se odmah nudi
+  await offerAvailableCopiesToWaitlist(copy.bookId);
   res.status(201).json(copy);
 });
 
@@ -133,6 +136,8 @@ router.patch('/copies/:id/status', ...librarianOnly, validate({ params: idParams
       to: copy.status,
     });
   }
+  // Primerak vraćen u ponudu nudi se prvom u redu čekanja, ako ga ima
+  if (copy.status === 'AVAILABLE') await offerAvailableCopiesToWaitlist(copy.bookId);
   res.json(copy);
 });
 
