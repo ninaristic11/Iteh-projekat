@@ -30,6 +30,7 @@ const ACTION_LABELS = {
   RESERVATION_DECLINED: 'Odbijena ponuda',
   RESERVATION_CANCELLED: 'Otkazan red čekanja',
   RESERVATION_EXPIRED: 'Istekla ponuda',
+  RESERVATION_OFFERED: 'Ponuđen primerak iz reda čekanja',
 };
 
 // Akcije koje traže pažnju (dobijaju boju u tabeli)
